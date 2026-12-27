@@ -1,0 +1,14 @@
+[project]
+name = "enterprise-rag"
+version = "0.1.0"
+requires-python = ">=3.12,<3.15"
+dependencies = ["fastapi", "psycopg[binary]", "uvicorn", "python-dotenv"]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.2",
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]

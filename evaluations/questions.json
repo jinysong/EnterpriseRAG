@@ -1,0 +1,50 @@
+[
+  {
+    "question": "Why does my Docker container keep restarting?",
+    "source": "docker-restarts.md#diagnosis"
+  },
+  {
+    "question": "Why is localhost port 8080 unreachable for my running container?",
+    "source": "docker-port.md#diagnosis"
+  },
+  {
+    "question": "Why do writes fail with free disk space left?",
+    "source": "linux-disk.md#diagnosis"
+  },
+  {
+    "question": "Why can the service user read a file only as root?",
+    "source": "linux-permission.md#diagnosis"
+  },
+  {
+    "question": "Why did my systemd service fail after editing its unit?",
+    "source": "linux-service.md#diagnosis"
+  },
+  {
+    "question": "Why does a hostname fail while its IP works?",
+    "source": "dns.md#diagnosis"
+  },
+  {
+    "question": "Why is a TCP connection refused immediately?",
+    "source": "tcp.md#diagnosis"
+  },
+  {
+    "question": "How do I see logs from the previous Kubernetes container crash?",
+    "source": "k8s-crash.md#diagnosis"
+  },
+  {
+    "question": "Why does Kubernetes show ImagePullBackOff?",
+    "source": "k8s-image.md#diagnosis"
+  },
+  {
+    "question": "Why is my pod Pending with insufficient CPU?",
+    "source": "k8s-pending.md#diagnosis"
+  },
+  {
+    "question": "Who approves our production changes?",
+    "source": null
+  },
+  {
+    "question": "What is the contractual response time for customer ACME?",
+    "source": null
+  }
+]

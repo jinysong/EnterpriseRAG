@@ -1,0 +1,31 @@
+name: Foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      - run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
+          docker compose up -d --wait
+          LIVE_DB=1 uv run --locked python -m pytest -q
+      - name: Exercise outage and recovery
+        run: |
+          .venv/bin/uvicorn backend.main:app &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:8000/ready
+          docker compose stop db
+          curl -fsS http://127.0.0.1:8000/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/ready)" = 503
+          docker compose up -d --wait
+          curl -fsS http://127.0.0.1:8000/ready
+      - if: always()
+        run: docker compose down
