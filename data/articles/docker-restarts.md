@@ -13,6 +13,8 @@ docker logs --tail 50 api
 
 Match the last exit time to the startup error. Exit 137 alone cannot establish an out-of-memory kill. Check the OOM flag and host memory events.
 
+What exit code, OOM flag and redacted startup logs do you see?
+
 ## Resolution
 
 Correct the reported startup setting or investigate confirmed memory pressure. Redeploy and watch the count through two startup cycles.

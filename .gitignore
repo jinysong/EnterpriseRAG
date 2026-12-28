@@ -10,3 +10,6 @@ __pycache__/
 .DS_Store
 node_modules/
 .next/
+
+/studyguid1.md
+/studyguid2.md

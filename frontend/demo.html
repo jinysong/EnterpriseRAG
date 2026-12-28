@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnterpriseRAG · Evidence explorer</title>
+<style>
+body{font:17px/1.6 system-ui;color:#183339;background:#f4f7f6;margin:6vh auto;padding:0 5%;max-width:800px}
+h1{font-size:clamp(2rem,6vw,3rem);letter-spacing:-.05em;line-height:1.12}
+small,a{color:#08695a}textarea,button{font:inherit;border-radius:.5rem;padding:.7rem}
+textarea{display:block;box-sizing:border-box;width:100%;margin:.5rem 0;border:1px solid #839995}
+button{background:#14594f;color:white;border:0;cursor:pointer;margin-right:.5rem}
+button+button{background:#dae8e5;color:#143733}
+pre{white-space:pre-wrap;font:inherit}article{background:white;border-left:4px solid #308674;padding:1rem;margin:1em 0}
+main{overflow-wrap:anywhere}
+</style>
+<main>
+<small>EnterpriseRAG / Local knowledge base</small>
+<h1>Investigate an issue</h1>
+<form>
+<label for="question">Question</label>
+<textarea id="question" rows="3" required maxlength="1500">Why is my Docker container restarting continuously?</textarea>
+<button value="ask">Ask</button><button value="search">Inspect top five</button>
+</form>
+<section aria-live="polite"></section>
+</main>
+<script>
+const output = document.querySelector('section');
+function append(parent, tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+let latest = 0;
+document.querySelector('form').onsubmit = async event => {
+  event.preventDefault();
+  const sequence = ++latest;
+  const route = event.submitter.value;
+  output.textContent = 'Checking evidence…';
+  try {
+    const response = await fetch('/' + route, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:document.querySelector('textarea').value})
+    });
+    const data = await response.json();
+    if (sequence !== latest) return;
+    if (!response.ok) throw Error(typeof data.detail === 'string' ? data.detail : 'Check your question.');
+    output.replaceChildren();
+    if (route === 'ask') {
+      append(output,'h2',data.status);
+      append(output,'pre',data.answer);
+    } else if (!data.length) output.textContent = 'No indexed passages for this model.';
+    for (const hit of data.sources ?? data) {
+      const card = append(output,'article','');
+      const link = append(card,'a',hit.source + ' · revision ' + hit.revision);
+      link.href = '/sources/' + hit.id;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      append(card,'div',hit.heading);
+      append(card,'small','Cosine similarity ' + hit.score.toFixed(3));
+      if (route === 'search') append(card,'pre',hit.text);
+    }
+  } catch (error) {
+    if (sequence === latest) output.textContent = error.message;
+  }
+};
+</script>
+</html>
