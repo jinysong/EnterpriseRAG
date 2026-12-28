@@ -40,6 +40,166 @@
     "source": "k8s-pending.md#diagnosis"
   },
   {
+    "question": "Why can Docker CLI not connect to the daemon on macOS?",
+    "source": "docker-daemon.md#diagnosis"
+  },
+  {
+    "question": "Why does a Docker bind mount hide files shipped in my image?",
+    "source": "docker-mount.md#diagnosis"
+  },
+  {
+    "question": "Why does Docker COPY report a missing file during build?",
+    "source": "docker-build.md#diagnosis"
+  },
+  {
+    "question": "Why does localhost fail between Docker Compose services?",
+    "source": "docker-network.md#diagnosis"
+  },
+  {
+    "question": "Why is a running Docker container marked unhealthy?",
+    "source": "docker-health.md#diagnosis"
+  },
+  {
+    "question": "Where did my Docker volume data go after renaming the Compose project?",
+    "source": "docker-data.md#diagnosis"
+  },
+  {
+    "question": "Why does my Linux service report too many open files?",
+    "source": "linux-files.md#diagnosis"
+  },
+  {
+    "question": "Why is Linux swapping heavily despite low application CPU?",
+    "source": "linux-memory.md#diagnosis"
+  },
+  {
+    "question": "Why is Linux load average high when CPU is mostly idle?",
+    "source": "linux-load.md#diagnosis"
+  },
+  {
+    "question": "Why does df show a full disk after deleting a large log?",
+    "source": "linux-deleted.md#diagnosis"
+  },
+  {
+    "question": "Why does a cron job fail when the script works manually?",
+    "source": "linux-cron.md#diagnosis"
+  },
+  {
+    "question": "Why did a Linux filesystem suddenly become read-only?",
+    "source": "linux-readonly.md#diagnosis"
+  },
+  {
+    "question": "Why does a Kubernetes Service have no ready endpoints?",
+    "source": "k8s-service.md#diagnosis"
+  },
+  {
+    "question": "Why is a Kubernetes pod Running but never Ready?",
+    "source": "k8s-probe.md#diagnosis"
+  },
+  {
+    "question": "Why is a Kubernetes persistent volume claim stuck Pending?",
+    "source": "k8s-pvc.md#diagnosis"
+  },
+  {
+    "question": "Why did a Kubernetes deployment exceed its progress deadline?",
+    "source": "k8s-rollout.md#diagnosis"
+  },
+  {
+    "question": "Why does a Kubernetes pod still use an old ConfigMap value?",
+    "source": "k8s-config.md#diagnosis"
+  },
+  {
+    "question": "Why does an HTTPS client report a certificate hostname mismatch?",
+    "source": "net-tls.md#diagnosis"
+  },
+  {
+    "question": "Why does a TCP connection time out instead of being refused?",
+    "source": "net-timeout.md#diagnosis"
+  },
+  {
+    "question": "Why does a reverse proxy return HTTP 502 Bad Gateway?",
+    "source": "net-502.md#diagnosis"
+  },
+  {
+    "question": "Why does a gateway return HTTP 504 after a fixed delay?",
+    "source": "net-504.md#diagnosis"
+  },
+  {
+    "question": "Why does an internal API fail only when the corporate proxy is enabled?",
+    "source": "net-proxy.md#diagnosis"
+  },
+  {
+    "question": "Why does one client still resolve an old IP after a DNS change?",
+    "source": "net-dns-cache.md#diagnosis"
+  },
+  {
+    "question": "Why does PostgreSQL report too many clients already?",
+    "source": "pg-connections.md#diagnosis"
+  },
+  {
+    "question": "Why is a PostgreSQL UPDATE waiting for another transaction?",
+    "source": "pg-locks.md#diagnosis"
+  },
+  {
+    "question": "Why did a PostgreSQL query become slow after a large import?",
+    "source": "pg-slow.md#diagnosis"
+  },
+  {
+    "question": "Why does a PostgreSQL replica return stale data after a write?",
+    "source": "pg-replica.md#diagnosis"
+  },
+  {
+    "question": "Why does PostgreSQL say relation does not exist when the table is present?",
+    "source": "pg-schema.md#diagnosis"
+  },
+  {
+    "question": "Why does PostgreSQL reject the application password after an environment change?",
+    "source": "pg-auth.md#diagnosis"
+  },
+  {
+    "question": "Why does an API return HTTP 401 with an access token?",
+    "source": "api-401.md#diagnosis"
+  },
+  {
+    "question": "Why does an authenticated API request return HTTP 403 Forbidden?",
+    "source": "api-403.md#diagnosis"
+  },
+  {
+    "question": "How do I handle HTTP 429 rate limits without a retry storm?",
+    "source": "api-429.md#diagnosis"
+  },
+  {
+    "question": "Why does FastAPI return HTTP 422 for a JSON request?",
+    "source": "api-422.md#diagnosis"
+  },
+  {
+    "question": "Why did a retried API request create a duplicate order?",
+    "source": "api-duplicate.md#diagnosis"
+  },
+  {
+    "question": "Why is EnterpriseRAG search empty when readiness is healthy?",
+    "source": "rag-empty.md#diagnosis"
+  },
+  {
+    "question": "Why does the knowledge base still return obsolete troubleshooting advice?",
+    "source": "rag-stale.md#diagnosis"
+  },
+  {
+    "question": "Why does an EnterpriseRAG citation link return 404 after reindexing?",
+    "source": "rag-source.md#diagnosis"
+  },
+  {
+    "question": "Why does semantic search retrieve the symptom but miss the diagnostic steps?",
+    "source": "rag-relevance.md#diagnosis"
+  },
+  {
+    "question": "Why does EnterpriseRAG return 504 during a hosted model request?",
+    "source": "rag-timeout.md#diagnosis"
+  },
+  {
+    "question": "Why does pgvector reject an embedding with a dimension mismatch?",
+    "source": "rag-dimensions.md#diagnosis"
+  },
+  {
     "question": "Who approves our production changes?",
     "source": null
   },
