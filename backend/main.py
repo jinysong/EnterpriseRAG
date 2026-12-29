@@ -1,13 +1,17 @@
 import os
 from pathlib import Path
+from typing import Literal
+from uuid import UUID, uuid4
 
 import psycopg
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import providers, rag
+from .uploads import extract
 
 load_dotenv()
 app = FastAPI(title="EnterpriseRAG")
@@ -35,7 +39,11 @@ def ready():
     try:
         with connect() as db:
             db.execute("""
-                SELECT d.source_path, v.revision, c.heading, vector_dims(e.embedding)
+                WITH workspace AS (
+                    SELECT request_id, conversation_id, question, result, model,
+                           created_at, feedback FROM chat_turns LIMIT 0
+                )
+                SELECT d.source_path, d.index_text, v.revision, c.heading, vector_dims(e.embedding)
                 FROM documents d
                 JOIN document_versions v ON v.document_id = d.id
                 JOIN chunks c ON c.version_id = v.id
@@ -122,3 +130,160 @@ def ask(query: Query, request: Request):
 @app.get("/demo", response_class=FileResponse)
 def demo():
     return FileResponse(Path(__file__).resolve().parents[1] / "frontend/demo.html")
+
+
+@app.middleware("http")
+async def identify(request: Request, call_next):
+    request.state.request_id = str(uuid4())
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request.state.request_id
+    return response
+
+
+@app.get("/documents")
+def library():
+    model = providers.model_name()
+    with connect() as db:
+        records = db.execute("""
+            SELECT d.id, d.source_path, d.title, v.revision, v.created_at,
+                   count(c.id), d.index_text IS NOT NULL, e.model
+            FROM documents d JOIN document_versions v ON v.document_id=d.id
+            JOIN chunks c ON c.version_id=v.id JOIN embeddings e ON e.chunk_id=c.id
+            WHERE d.tenant='local'
+            GROUP BY d.id,v.id,e.model ORDER BY v.created_at DESC
+        """).fetchall()
+    return {
+        "model": model,
+        "documents": [
+            {
+                "id": i,
+                "source": s,
+                "title": t,
+                "revision": r,
+                "indexed_at": ts,
+                "chunks": n,
+                "reindexable": saved,
+                "active": m == model,
+            }
+            for i, s, t, r, ts, n, saved, m in records
+        ],
+    }
+
+
+@app.post("/documents/upload")
+def upload(file: UploadFile):
+    return rag.ingest(connect, *extract(file))
+
+
+@app.post("/documents/{doc_id}/reindex")
+def reindex(doc_id: int, revision: int):
+    with connect() as db:
+        row = db.execute(
+            "SELECT source_path,index_text FROM documents WHERE id=%s AND tenant='local'",
+            (doc_id,),
+        ).fetchone()
+    if not row:
+        raise HTTPException(404, "Document no longer exists.")
+    if row[1] is None:
+        raise HTTPException(409, "Upload the original file again to enable reindexing.")
+    return rag.ingest(connect, *row, expected=(doc_id, revision))
+
+
+@app.delete("/documents/{doc_id}")
+def remove(doc_id: int, revision: int):
+    with connect() as db:
+        row = db.execute(
+            "SELECT source_path FROM documents WHERE id=%s AND tenant='local'",
+            (doc_id,),
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, "Document no longer exists.")
+        db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", row)
+        current = rag.current(db, row[0])
+        if not current or current[:2] != (doc_id, revision):
+            raise HTTPException(409, "Document changed. Refresh the library.")
+        db.execute("DELETE FROM documents WHERE id=%s", (doc_id,))
+    return {"status": "deleted"}
+
+
+class ChatQuery(Query):
+    conversation_id: UUID
+
+
+class Rating(BaseModel):
+    feedback: Literal["helpful", "incorrect"] | None
+
+
+@app.post("/chat")
+def chat(query: ChatQuery, request: Request):
+    model = providers.model_name()
+    hits = retrieve(request, query.question, model)
+    result = rag.answer(query.question, hits, model)
+    rid = request.state.request_id
+    with connect() as db:
+        db.execute(
+            """INSERT INTO chat_turns(request_id, conversation_id, question, result, model)
+                      VALUES (%s,%s,%s,%s,%s)""",
+            (rid, query.conversation_id, query.question, Jsonb(result), model),
+        )
+    return {
+        **result,
+        "request_id": rid,
+        "question": query.question,
+        "feedback": None,
+        "model": model,
+    }
+
+
+@app.get("/conversations")
+def conversations():
+    with connect() as db:
+        return [
+            {"id": i, "title": t}
+            for i, t in db.execute("""
+            SELECT conversation_id,(array_agg(question ORDER BY created_at))[1]
+            FROM chat_turns GROUP BY conversation_id ORDER BY max(created_at) DESC
+        """)
+        ]
+
+
+@app.get("/conversations/{thread}")
+def history(thread: UUID):
+    with connect() as db:
+        turns = [
+            {**result, "request_id": i, "question": q, "feedback": f, "model": m}
+            for i, q, result, f, m in db.execute(
+                """
+                SELECT request_id,question,result,feedback,model FROM chat_turns
+                WHERE conversation_id=%s ORDER BY created_at""",
+                (thread,),
+            )
+        ]
+
+        ids = [hit["id"] for turn in turns for hit in turn["sources"]]
+        active = {
+            row[0]
+            for row in db.execute("SELECT id FROM chunks WHERE id=ANY(%s)", (ids,))
+        }
+        for turn in turns:
+            for hit in turn["sources"]:
+                hit["archived"] = hit["id"] not in active
+        return turns
+
+
+@app.delete("/conversations/{thread}")
+def clear(thread: UUID):
+    with connect() as db:
+        db.execute("DELETE FROM chat_turns WHERE conversation_id=%s", (thread,))
+    return {"status": "deleted"}
+
+
+@app.put("/feedback/{request_id}")
+def rate(request_id: UUID, rating: Rating):
+    with connect() as db:
+        if not db.execute(
+            "UPDATE chat_turns SET feedback=%s WHERE request_id=%s RETURNING request_id",
+            (rating.feedback, request_id),
+        ).fetchone():
+            raise HTTPException(404, "Answer no longer exists.")
+    return rating

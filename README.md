@@ -6,13 +6,13 @@ A Docker container restarts after a release. The last exit code is 137. Should y
 
 EnterpriseRAG turns Markdown runbooks into searchable evidence. You can inspect the five nearest passages independently of the answer, open each cited passage, and verify that updating a guide removes stale advice.
 
-**Step 2 of 6 · Working retrieval API** — FastAPI, PostgreSQL 17, pgvector and 50 troubleshooting guides. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
+**Step 3 of 6 · Support workspace** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector and 50 troubleshooting guides. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
 
-[Quick start](#quick-start) · [API](#api) · [How-it-works](#how-it-works) · [Tests](#tests-and-evaluation) · [Regression case study](#retrieval-regressions) · [Operations](#operations)
+[Quick start](#quick-start) · [Workspace](#support-workspace) · [API](#api) · [How-it-works](#how-it-works) · [Tests](#tests-and-evaluation) · [Regression case study](#retrieval-regressions) · [Operations](#operations)
 
 ## Quick start
 
-Use Python 3.12–3.14, uv, Docker with Compose and a POSIX shell. Run commands from the repository root. The initial installation needs network access for dependencies, container images, tokenizer data and local model weights. Allow extra time on the first upload.
+Use Node.js 24 with npm, Python 3.12–3.14, uv, Docker with Compose and a POSIX shell. Run commands from the repository root. The initial installation needs network access for dependencies, container images, tokenizer data and local model weights. Allow extra time on the first upload.
 
 ### 1. Prepare the project
 
@@ -31,11 +31,12 @@ If using Colima on macOS, start the Docker runtime with `colima start --profile 
 
 ```sh
 docker compose up -d --wait
+docker compose exec -T db psql -v ON_ERROR_STOP=1 -U rag -d rag < infrastructure/migrations/002_workspace.sql
 LIVE_DB=1 uv run --locked python -m pytest -q
 uv run --locked uvicorn backend.main:app
 ```
 
-The [migration](infrastructure/migrations/001_foundation.sql) runs automatically on an empty volume. Step 2 reuses the Step 1 schema. Leave the server running.
+Empty volumes run both migrations automatically. The repeatable [workspace migration](infrastructure/migrations/002_workspace.sql) also upgrades an existing Step 2 volume without deleting the index. Restart the API after upgrading and leave it running.
 
 ### 3. Index the runbooks
 
@@ -47,7 +48,30 @@ uv run --locked python -m backend.seed
 
 This calls POST /documents for each Markdown file. The bundled guides currently produce 200 passages. Run the command again to see `unchanged`. An empty database can be ready before the first upload.
 
-### 4. Investigate two cases
+### 4. Start the web application
+
+```sh
+cd frontend
+npm ci
+npm run build
+npm start
+```
+
+Open the [assistant](http://127.0.0.1:3000/) or [knowledge base](http://127.0.0.1:3000/library). Use `npm run dev` instead of build and start while editing. The browser uses relative /api paths. Next.js forwards these requests to FastAPI on 127.0.0.1:8000.
+
+## Support workspace
+
+1. **Upload a runbook.** Choose a Markdown file, UTF-8 text file or text-based PDF. Watch the indexing message and verify the filename, revision, passage count and model status. The API processes one upload synchronously. The first local embedding can take longer while weights download.
+2. **Ask and verify.** Start a conversation and ask about a distinctive symptom. Expand the citation to read the stored excerpt and open the linked source. Copy the request ID to investigate a specific answer.
+3. **Flag and revisit.** Choose Helpful or Flag incorrect. Click the selected rating again to clear it. Reload the conversation to verify the rating was saved. History groups independent searches. Earlier turns are not sent to the model as context.
+4. **Correct the evidence.** Upload edited content under the same name to replace it. An identical upload preserves the revision. Reindex explicitly regenerates embeddings from stored text and creates a new revision. Reload an old chat to see superseded citations labeled as archived.
+5. **Retire content.** Deleting a document removes its searchable records. Files on disk and historical conversation excerpts remain. Rerunning the seeder can restore bundled articles. Delete a conversation separately to remove its stored answers and feedback.
+
+**Local use only.** There is no authentication or per-user isolation yet. Anyone with access to this service can view or change data. Use synthetic material. PostgreSQL stores normalized index text, questions, answers, evidence snapshots and ratings. The original PDF binary is not retained. Hosted mode sends text to the provider.
+
+Uploads are limited to 5 MiB, 50,000 normalized characters, 128 passages and 100 PDF pages. Password-protected PDFs and files with no selectable text require preprocessing. Blank pages are skipped while keeping the original page numbers. Re-upload legacy files once if reindexing is disabled. The bundled seeder backfills their stored text without replacing unchanged passages.
+
+### Investigate two cases
 
 Open the [evidence explorer](http://127.0.0.1:8000/demo) or [API documentation](http://127.0.0.1:8000/docs).
 
@@ -58,6 +82,14 @@ Open the [evidence explorer](http://127.0.0.1:8000/demo) or [API documentation](
 
 | Method and path | Input | Result |
 | --- | --- | --- |
+| GET /documents | None | Inventory, active model, revision and reindex availability |
+| POST /documents/upload | Multipart field `file` | Extract and index .md, .txt or .pdf |
+| POST /documents/{id}/reindex | `?revision=N` | Rebuild from retained text |
+| DELETE /documents/{id} | `?revision=N` | Remove only the expected revision and its document history |
+| POST /chat | `question` and `conversation_id` (UUID) | Persist the answer and return a request ID |
+| GET /conversations | None | Recent threads |
+| GET or DELETE /conversations/{id} | Thread UUID | Read or remove the thread |
+| PUT /feedback/{request_id} | `feedback` set to helpful, incorrect or null | Update the rating |
 | POST /documents | `source` and `markdown` | Stable document ID, revision and indexing status |
 | POST /search | `question` | Up to five passages ordered by cosine similarity |
 | POST /ask | `question` | Answer, status and linked evidence |
@@ -118,7 +150,7 @@ LIVE_DB=1 uv run --locked python -m pytest -q
 uv run --locked python evaluations/check.py
 ```
 
-The first command skips two database cases. The second runs all 15 checks including failed-update rollback, duplicates, invalid citations and provider timeouts. [CI](.github/workflows/foundation.yml) uses a real pgvector database and mocked model calls. The last command requires a running API and indexed examples. In OpenAI mode it makes billable requests.
+The first command skips two database cases. The second runs all 22 checks including failed-update rollback, duplicates, invalid citations and provider timeouts. [CI](.github/workflows/foundation.yml) uses a real pgvector database and mocked model calls. The last command requires a running API and indexed examples. In OpenAI mode it makes billable requests.
 
 | Local smoke check | Observed on the 50 bundled guides |
 | --- | --- |
@@ -126,6 +158,20 @@ The first command skips two database cases. The second runs all 15 checks includ
 | Clarification on unsupported questions | 2 of 2 |
 
 These [questions](evaluations/questions.json) closely resemble the article titles. The results verify the sample setup. They do not estimate general accuracy, answer faithfulness or hosted model performance.
+
+### Workspace verification
+
+With both servers running in local mode, run these commands from the project root.
+
+```sh
+cd frontend
+npx playwright install chromium --only-shell
+npm test
+```
+
+The [browser tests](frontend/tests/workspace.spec.ts) upload a synthetic runbook, inspect a citation, flag an answer, reload history, reindex and remove the document, and verify the archived excerpt. A second test checks mobile navigation and a rejected empty upload. CI builds the frontend and runs the backend suite. The browser and live ranking checks run separately against the local application.
+
+Two integration failures are covered by regression tests. A hash-prefixed TXT log originally produced HTTP 422 because Markdown parsing consumed every line as a heading. Plain text now keeps literal lines and PDF extraction preserves page boundaries. A second SQL call in the readiness handler broke the single-query check. The updated probe resolves both schemas in one statement. See [workspace troubleshooting](docs/workspace.md) for reproduction steps.
 
 ## Retrieval regressions
 
@@ -167,7 +213,7 @@ docker compose up -d --wait
 curl -i http://127.0.0.1:8000/ready   # 200
 ```
 
-See the [readiness runbook](docs/readiness.md) for database diagnosis. For model errors check provider selection, model availability and network access. A 504 indicates a provider timeout. A 409 indicates a concurrent article change. Review the current article before retrying. To stop, press Ctrl+C in the API terminal and run `docker compose down`. Keep the named volume to retain the index.
+See the [readiness runbook](docs/readiness.md) for database diagnosis. For model errors check provider selection, model availability and network access. A 504 indicates a provider timeout. A 409 indicates a concurrent article change. Review the current article before retrying. To stop, press Ctrl+C in both server terminals and run `docker compose down`. Keep the named volume to retain the index.
 
 ## Roadmap
 
@@ -175,7 +221,7 @@ See the [readiness runbook](docs/readiness.md) for database diagnosis. For model
 | --- | --- | --- |
 | 1 · Foundation | Separate API and database health | Simulate an outage and verify recovery |
 | 2 · Retrieval and answers | Connect source revisions to verifiable answers | Inspect ranked passages and replace stale advice |
-| 3 · Workspace | Add upload management, conversation history and feedback | Follow a reported answer to its source |
+| 3 · Workspace | Manage uploads, history and feedback | Follow a reported answer to its source |
 | 4 · Quality | Compare hybrid retrieval and reranking | Measure held-out recall, faithfulness, cost and latency |
 | 5 · Access and operations | Enforce permissions and add redacted tracing | Test revoked access and tenant isolation |
 | 6 · Deployment | Automate releases, recovery and rollback | Reproduce an incident and restore service |

@@ -1,0 +1,94 @@
+import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+const base = "http://127.0.0.1:3000";
+test("upload, verify, flag, revisit and retire a synthetic runbook", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(120000);
+  const name = "orchid-" + randomUUID() + ".md";
+  const question = "Why is the Orchid turbine sensor blinking violet?";
+  const inventory = async () =>
+    (await (await request.get(base + "/api/documents")).json()).documents.find(
+      (d: { source: string }) => d.source === name,
+    );
+  const config = await (await request.get(base + "/api/documents")).json();
+  test.skip(!config.model.startsWith("BAAI"), "Local provider only");
+  let thread: string | null = null;
+  page.on("dialog", (dialog) => dialog.accept());
+  try {
+    await page.goto(base + "/library");
+    await expect(
+      page.getByRole("button", { name: "Upload document" }),
+    ).toBeEnabled();
+    await page.locator("input[type=file]").setInputFiles({
+      name,
+      mimeType: "text/markdown",
+      buffer: Buffer.from(
+        "# " +
+          question +
+          "\n## Diagnosis\nA blinking violet Orchid turbine sensor requires checking the amber relay counter.",
+      ),
+    });
+    await expect(page.getByText(name + " · indexed · revision 1")).toBeVisible({
+      timeout: 60000,
+    });
+    await page.getByRole("button", { name: "New conversation" }).click();
+    await page.getByLabel("Question", { exact: true }).fill(question);
+    await page.getByLabel("Send question").click();
+    await expect(page.locator("summary").filter({ hasText: name })).toBeVisible(
+      { timeout: 30000 },
+    );
+    thread = new URL(page.url()).searchParams.get("thread");
+    expect(thread).toBeTruthy();
+    await page.locator("summary").filter({ hasText: name }).click();
+    const href = await page
+      .getByText("Open source")
+      .first()
+      .getAttribute("href");
+    const source = await request.get(base + href);
+    expect(await source.text()).toContain("amber relay counter");
+    await page.getByText("Flag incorrect").click();
+    await expect(page.getByText("Flagged")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("Flagged")).toBeVisible();
+    await page.getByText("Knowledge base", { exact: false }).first().click();
+    await page.getByLabel("Filter documents").fill(name);
+    await page.getByLabel("Reindex " + name).click();
+    await expect(page.getByText(name + " reindexed.")).toBeVisible();
+    expect((await inventory()).revision).toBe(2);
+    expect((await request.get(base + href)).status()).toBe(404);
+    await page.getByLabel("Delete " + name).click();
+    await expect(page.getByText(name + " removed from search.")).toBeVisible();
+    expect(await inventory()).toBeUndefined();
+    await page.goto(base + "/?thread=" + thread);
+    await page.locator("summary").filter({ hasText: name }).click();
+    await expect(page.getByText(/Archived excerpt/)).toBeVisible();
+    await expect(page.getByText("Open source")).toHaveCount(0);
+  } finally {
+    const doc = await inventory();
+    if (doc)
+      await request.delete(
+        base + "/api/documents/" + doc.id + "?revision=" + doc.revision,
+      );
+    if (thread) await request.delete(base + "/api/conversations/" + thread);
+  }
+});
+test("mobile navigation and an invalid upload", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 790 });
+  await page.goto(base);
+  await page.getByLabel("Open navigation").click();
+  await page.getByRole("link", { name: /Knowledge base/ }).click();
+  await expect(
+    page.getByRole("button", { name: "Upload document" }),
+  ).toBeEnabled();
+  await page.locator("input[type=file]").setInputFiles({
+    name: "empty.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(" "),
+  });
+  await expect(page.getByRole("status")).toContainText("readable text");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+});

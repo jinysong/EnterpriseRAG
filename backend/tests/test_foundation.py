@@ -30,7 +30,10 @@ def test_failure_is_isolated(error, reason):
 def test_ready_checks_schema():
     with patch("backend.main.connect") as mock:
         assert client.get("/ready").json() == {"status": "ready"}
-        mock.return_value.__enter__.return_value.execute.assert_called_once()
+        query = mock.return_value.__enter__.return_value.execute
+        query.assert_called_once()
+        sql = query.call_args.args[0]
+        assert all(token in sql for token in ("chat_turns", "index_text", "vector_dims"))
 
 
 def test_sources():

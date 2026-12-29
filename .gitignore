@@ -14,3 +14,8 @@ node_modules/
 /studyguid1.md
 /studyguid2.md
 /studyguid3.md
+/studyguid4.md
+frontend/next-env.d.ts
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo

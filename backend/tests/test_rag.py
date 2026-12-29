@@ -94,6 +94,8 @@ def test_article_lifecycle(monkeypatch):
         ddl = sql[sql.index("CREATE TABLE") : sql.index("COMMIT;")]
         db.execute(ddl.replace("CREATE TABLE", "CREATE TEMP TABLE"))
 
+        db.execute("ALTER TABLE pg_temp.documents ADD COLUMN index_text text")
+
         @contextmanager
         def connect():
             with db.transaction():

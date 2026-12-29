@@ -37,6 +37,18 @@ def windows(body):
 
 
 def parse(markdown, fallback):
+    if fallback.lower().endswith((".txt", ".pdf")):
+        # A log line beginning with # is evidence, not a Markdown heading.
+        is_pdf = fallback.lower().endswith(".pdf")
+        pages = markdown.split("\f") if is_pdf else [markdown]
+        chunks = []
+        for number, body in enumerate(pages, 1):
+            path = f"{fallback} > Page {number}" if is_pdf else fallback
+            if body.strip():
+                chunks.extend((path, chunk) for chunk in windows(body))
+        if not chunks or len(chunks) > 128:
+            raise HTTPException(422, "Expected 1 to 128 nonempty chunks")
+        return fallback, chunks
     lines = markdown.splitlines(keepends=True)
     stack, chunks = [], []
     title = None
@@ -80,13 +92,24 @@ def current(db, source):
     ).fetchone()
 
 
-def ingest(connect, source, markdown):
+def ingest(connect, source, markdown, *, expected=None):
     model = providers.model_name()
     digest = hashlib.sha256(markdown.encode()).hexdigest()
     with connect() as db:
         before = current(db, source)
-    if before and before[2:] == (digest, model):
-        return {"status": "unchanged", "document_id": before[0], "revision": before[1]}
+        if expected is not None and (not before or before[:2] != expected):
+            raise HTTPException(409, "Document changed. Refresh the library.")
+        if expected is None and before and before[2:] == (digest, model):
+            # Backfill Step 2 rows from verified input, without invalidating old links.
+            db.execute(
+                "UPDATE documents SET index_text=%s WHERE id=%s AND index_text IS NULL",
+                (markdown, before[0]),
+            )
+            return {
+                "status": "unchanged",
+                "document_id": before[0],
+                "revision": before[1],
+            }
 
     title, parts = parse(markdown, source)
     inputs = [heading[:180] + "\n" + body for heading, body in parts]
@@ -107,10 +130,10 @@ def ingest(connect, source, markdown):
             )
         doc_id = db.execute(
             """
-            INSERT INTO documents(tenant, source_path, title) VALUES ('local', %s, %s)
-            ON CONFLICT (tenant, source_path) DO UPDATE SET title=excluded.title RETURNING id
+            INSERT INTO documents(tenant, source_path, title, index_text) VALUES ('local', %s, %s, %s)
+            ON CONFLICT (tenant, source_path) DO UPDATE SET title=excluded.title, index_text=excluded.index_text RETURNING id
         """,
-            (source, title),
+            (source, title, markdown),
         ).fetchone()[0]
         revision = before[1] + 1 if before else 1
         db.execute(
