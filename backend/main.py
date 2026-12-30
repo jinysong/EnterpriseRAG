@@ -11,10 +11,12 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import providers, rag
+from .incidents import router as incidents_router
 from .uploads import extract
 
 load_dotenv()
 app = FastAPI(title="EnterpriseRAG")
+app.include_router(incidents_router)
 
 
 def connect():
@@ -108,16 +110,20 @@ def source(chunk_id: int):
     return f"{row[0]} · revision {row[1]}\n{row[2]}\n\n{row[3]}"
 
 
-def retrieve(request, question, model):
-    hits = rag.search(connect, question, model)
+def retrieve(request, question, model, strategy="guided"):
+    hits = rag.search(connect, question, model, strategy)
     for hit in hits:
         hit["url"] = str(request.url_for("source", chunk_id=hit["id"]))
     return hits
 
 
 @app.post("/search")
-def search(query: Query, request: Request):
-    return retrieve(request, query.question, providers.model_name())
+def search(
+    query: Query,
+    request: Request,
+    strategy: Literal["vector", "hybrid", "rerank", "guided"] = "guided",
+):
+    return retrieve(request, query.question, providers.model_name(), strategy)
 
 
 @app.post("/ask")

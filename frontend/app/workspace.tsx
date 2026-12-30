@@ -21,6 +21,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Ticket,
   ThumbsUp,
   Trash2,
   X,
@@ -352,6 +353,10 @@ export default function Workspace({ library = false }: { library?: boolean }) {
             Knowledge base{" "}
             <small className="ml-auto">{index ? docs.length : ""}</small>
           </a>
+          <a href="/tickets">
+            <Ticket size={18} />
+            Ticket investigation
+          </a>
         </nav>
         <h3>Recent conversations</h3>
         <div className="min-h-0 overflow-y-auto grow">
@@ -623,6 +628,31 @@ export default function Workspace({ library = false }: { library?: boolean }) {
                         </details>
                       ))}
                       <div className="tools">
+                        <button
+                          onClick={() => {
+                            sessionStorage.setItem(
+                              "escalation",
+                              JSON.stringify({
+                                symptoms: t.question,
+                                evidence: [
+                                  "Request " + t.request_id,
+                                  ...t.sources.map(
+                                    (s) =>
+                                      s.source +
+                                      " v" +
+                                      s.revision +
+                                      " · " +
+                                      s.heading,
+                                  ),
+                                ].join("\n"),
+                              }),
+                            );
+                            location.assign("/tickets");
+                          }}
+                        >
+                          <Ticket size={15} />
+                          Investigate
+                        </button>
                         <button
                           title="Helpful"
                           aria-pressed={t.feedback === "helpful"}

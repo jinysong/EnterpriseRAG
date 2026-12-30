@@ -74,7 +74,7 @@ def replay():
                    CASE WHEN d.source_path = ANY(%s) THEN 'after' ELSE 'both' END
             FROM documents d JOIN document_versions v ON v.document_id=d.id
             JOIN chunks c ON c.version_id=v.id JOIN embeddings e ON e.chunk_id=c.id
-            WHERE d.tenant='local' AND e.model=%s
+            WHERE d.tenant='local' AND e.model=%s AND d.source_path NOT LIKE 'rb-%%'
         """,
             (list(ORIGINAL), providers.LOCAL),
         )
@@ -84,7 +84,7 @@ def replay():
             SELECT DISTINCT d.source_path, v.content_hash
             FROM documents d JOIN document_versions v ON v.document_id=d.id
             JOIN chunks c ON c.version_id=v.id JOIN embeddings e ON e.chunk_id=c.id
-            WHERE d.tenant='local' AND e.model=%s
+            WHERE d.tenant='local' AND e.model=%s AND d.source_path NOT LIKE 'rb-%%'
         """,
                 (providers.LOCAL,),
             ).fetchall()

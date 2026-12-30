@@ -5,7 +5,7 @@ import tiktoken
 from fastapi import HTTPException
 from markdown_it import MarkdownIt
 
-from . import providers
+from . import providers, ranking
 
 
 @lru_cache(maxsize=1)
@@ -170,25 +170,9 @@ def ingest(connect, source, markdown, *, expected=None):
     }
 
 
-def search(connect, question, model):
+def search(connect, question, model, mode="guided"):
     vector = providers.embed([question], model)[0]
-    with connect() as db:
-        rows = db.execute(
-            """
-            SELECT c.id, d.source_path, v.revision, c.heading, c.body,
-                   1 - (e.embedding <=> %s::vector) AS score
-            FROM embeddings e JOIN chunks c ON c.id=e.chunk_id
-            JOIN document_versions v ON v.id=c.version_id
-            JOIN documents d ON d.id=v.document_id
-            WHERE d.tenant='local' AND e.model=%s
-            ORDER BY score DESC, c.id LIMIT 5
-        """,
-            (str(vector), model),
-        ).fetchall()
-    return [
-        dict(id=i, source=s, revision=r, heading=h, text=t, score=score)
-        for i, s, r, h, t, score in rows
-    ]
+    return ranking.rank(connect, question, model, vector, mode)
 
 
 def answer(question, hits, model):
@@ -199,6 +183,9 @@ def answer(question, hits, model):
         "sources": [],
     }
     threshold = 0.60 if model == providers.LOCAL else 0.35
+    # Broad triage templates produced false positives on unsupported policy questions.
+    if model == providers.LOCAL and hits and hits[0].get("guided_runbook"):
+        threshold = 0.67
     if not hits or hits[0]["score"] < threshold:
         return abstain
     evidence = [h for h in hits if h["source"] == hits[0]["source"]]

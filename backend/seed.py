@@ -6,9 +6,8 @@ from urllib.request import Request, urlopen
 
 
 def main():
-    for path in sorted(
-        (Path(__file__).resolve().parents[1] / "data/articles").glob("*.md")
-    ):
+    data = Path(__file__).resolve().parents[1] / "data"
+    for path in sorted([*data.glob("articles/*.md"), *data.glob("runbooks/*.md")]):
         body = json.dumps({"source": path.name, "markdown": path.read_text()}).encode()
         request = Request(
             "http://127.0.0.1:8000/documents",

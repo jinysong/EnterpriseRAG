@@ -1,0 +1,1002 @@
+[
+  {
+    "id": "SYN-1001",
+    "title": "Intermittent upstream failures",
+    "symptoms": "502 upstream prematurely closed connection during a canary release.",
+    "log": "component=lab-gateway-1 event=\"502 upstream prematurely closed connection\" occurrences=2",
+    "evidence": "one node fails after deployment",
+    "resolution": "drained the affected instance and restored its last working build",
+    "runbook": "rb-gateway.md",
+    "article": "net-502.md"
+  },
+  {
+    "id": "SYN-1002",
+    "title": "Intermittent upstream failures",
+    "symptoms": "502 upstream prematurely closed connection during a regional failover.",
+    "log": "component=lab-gateway-2 event=\"502 upstream prematurely closed connection\" occurrences=9",
+    "evidence": "all upstreams reject TLS",
+    "resolution": "restored the expected upstream scheme",
+    "runbook": "rb-gateway.md",
+    "article": "net-502.md"
+  },
+  {
+    "id": "SYN-1003",
+    "title": "Intermittent upstream failures",
+    "symptoms": "502 upstream prematurely closed connection during peak workload.",
+    "log": "component=lab-gateway-3 event=\"502 upstream prematurely closed connection\" occurrences=16",
+    "evidence": "one node fails after deployment",
+    "resolution": "drained the affected instance and restored its last working build",
+    "runbook": "rb-gateway.md",
+    "article": "net-502.md"
+  },
+  {
+    "id": "SYN-1004",
+    "title": "Intermittent upstream failures",
+    "symptoms": "502 upstream prematurely closed connection during a scheduled maintenance window.",
+    "log": "component=lab-gateway-4 event=\"502 upstream prematurely closed connection\" occurrences=23",
+    "evidence": "all upstreams reject TLS",
+    "resolution": "restored the expected upstream scheme",
+    "runbook": "rb-gateway.md",
+    "article": "net-502.md"
+  },
+  {
+    "id": "SYN-1005",
+    "title": "Intermittent upstream failures",
+    "symptoms": "502 upstream prematurely closed connection during a worker restart.",
+    "log": "component=lab-gateway-5 event=\"502 upstream prematurely closed connection\" occurrences=30",
+    "evidence": "one node fails after deployment",
+    "resolution": "drained the affected instance and restored its last working build",
+    "runbook": "rb-gateway.md",
+    "article": "net-502.md"
+  },
+  {
+    "id": "SYN-1006",
+    "title": "Slow exports crossing a deadline",
+    "symptoms": "504 upstream timed out reading response header during a canary release.",
+    "log": "component=lab-deadline-1 event=\"504 upstream timed out reading response header\" occurrences=2",
+    "evidence": "jobs wait for a free worker",
+    "resolution": "limited concurrent exports and restored worker capacity",
+    "runbook": "rb-deadline.md",
+    "article": "net-504.md"
+  },
+  {
+    "id": "SYN-1007",
+    "title": "Slow exports crossing a deadline",
+    "symptoms": "504 upstream timed out reading response header during a regional failover.",
+    "log": "component=lab-deadline-2 event=\"504 upstream timed out reading response header\" occurrences=9",
+    "evidence": "report query dominates elapsed time",
+    "resolution": "reverted the expensive query change",
+    "runbook": "rb-deadline.md",
+    "article": "net-504.md"
+  },
+  {
+    "id": "SYN-1008",
+    "title": "Slow exports crossing a deadline",
+    "symptoms": "504 upstream timed out reading response header during peak workload.",
+    "log": "component=lab-deadline-3 event=\"504 upstream timed out reading response header\" occurrences=16",
+    "evidence": "jobs wait for a free worker",
+    "resolution": "limited concurrent exports and restored worker capacity",
+    "runbook": "rb-deadline.md",
+    "article": "net-504.md"
+  },
+  {
+    "id": "SYN-1009",
+    "title": "Slow exports crossing a deadline",
+    "symptoms": "504 upstream timed out reading response header during a scheduled maintenance window.",
+    "log": "component=lab-deadline-4 event=\"504 upstream timed out reading response header\" occurrences=23",
+    "evidence": "report query dominates elapsed time",
+    "resolution": "reverted the expensive query change",
+    "runbook": "rb-deadline.md",
+    "article": "net-504.md"
+  },
+  {
+    "id": "SYN-1010",
+    "title": "Slow exports crossing a deadline",
+    "symptoms": "504 upstream timed out reading response header during a worker restart.",
+    "log": "component=lab-deadline-5 event=\"504 upstream timed out reading response header\" occurrences=30",
+    "evidence": "jobs wait for a free worker",
+    "resolution": "limited concurrent exports and restored worker capacity",
+    "runbook": "rb-deadline.md",
+    "article": "net-504.md"
+  },
+  {
+    "id": "SYN-1011",
+    "title": "Service discovery during cutover",
+    "symptoms": "lookup returned retired endpoint during a canary release.",
+    "log": "component=lab-dns-1 event=\"lookup returned retired endpoint\" occurrences=2",
+    "evidence": "fresh lookups still show the prior address",
+    "resolution": "corrected the stale DNS view and waited for expiry",
+    "runbook": "rb-dns.md",
+    "article": "net-dns-cache.md"
+  },
+  {
+    "id": "SYN-1012",
+    "title": "Service discovery during cutover",
+    "symptoms": "lookup returned retired endpoint during a regional failover.",
+    "log": "component=lab-dns-2 event=\"lookup returned retired endpoint\" occurrences=9",
+    "evidence": "lookups are current but sockets point to the old node",
+    "resolution": "recycled the persistent client connections",
+    "runbook": "rb-dns.md",
+    "article": "net-dns-cache.md"
+  },
+  {
+    "id": "SYN-1013",
+    "title": "Service discovery during cutover",
+    "symptoms": "lookup returned retired endpoint during peak workload.",
+    "log": "component=lab-dns-3 event=\"lookup returned retired endpoint\" occurrences=16",
+    "evidence": "fresh lookups still show the prior address",
+    "resolution": "corrected the stale DNS view and waited for expiry",
+    "runbook": "rb-dns.md",
+    "article": "net-dns-cache.md"
+  },
+  {
+    "id": "SYN-1014",
+    "title": "Service discovery during cutover",
+    "symptoms": "lookup returned retired endpoint during a scheduled maintenance window.",
+    "log": "component=lab-dns-4 event=\"lookup returned retired endpoint\" occurrences=23",
+    "evidence": "lookups are current but sockets point to the old node",
+    "resolution": "recycled the persistent client connections",
+    "runbook": "rb-dns.md",
+    "article": "net-dns-cache.md"
+  },
+  {
+    "id": "SYN-1015",
+    "title": "Service discovery during cutover",
+    "symptoms": "lookup returned retired endpoint during a worker restart.",
+    "log": "component=lab-dns-5 event=\"lookup returned retired endpoint\" occurrences=30",
+    "evidence": "fresh lookups still show the prior address",
+    "resolution": "corrected the stale DNS view and waited for expiry",
+    "runbook": "rb-dns.md",
+    "article": "net-dns-cache.md"
+  },
+  {
+    "id": "SYN-1016",
+    "title": "Immediate service rejection",
+    "symptoms": "connect ECONNREFUSED port 443 during a canary release.",
+    "log": "component=lab-socket-1 event=\"connect ECONNREFUSED port 443\" occurrences=2",
+    "evidence": "no listener after restart",
+    "resolution": "restored the failed service unit",
+    "runbook": "rb-socket.md",
+    "article": "tcp.md"
+  },
+  {
+    "id": "SYN-1017",
+    "title": "Immediate service rejection",
+    "symptoms": "connect ECONNREFUSED port 443 during a regional failover.",
+    "log": "component=lab-socket-2 event=\"connect ECONNREFUSED port 443\" occurrences=9",
+    "evidence": "only loopback is listening",
+    "resolution": "corrected the binding to the intended private interface",
+    "runbook": "rb-socket.md",
+    "article": "tcp.md"
+  },
+  {
+    "id": "SYN-1018",
+    "title": "Immediate service rejection",
+    "symptoms": "connect ECONNREFUSED port 443 during peak workload.",
+    "log": "component=lab-socket-3 event=\"connect ECONNREFUSED port 443\" occurrences=16",
+    "evidence": "no listener after restart",
+    "resolution": "restored the failed service unit",
+    "runbook": "rb-socket.md",
+    "article": "tcp.md"
+  },
+  {
+    "id": "SYN-1019",
+    "title": "Immediate service rejection",
+    "symptoms": "connect ECONNREFUSED port 443 during a scheduled maintenance window.",
+    "log": "component=lab-socket-4 event=\"connect ECONNREFUSED port 443\" occurrences=23",
+    "evidence": "only loopback is listening",
+    "resolution": "corrected the binding to the intended private interface",
+    "runbook": "rb-socket.md",
+    "article": "tcp.md"
+  },
+  {
+    "id": "SYN-1020",
+    "title": "Immediate service rejection",
+    "symptoms": "connect ECONNREFUSED port 443 during a worker restart.",
+    "log": "component=lab-socket-5 event=\"connect ECONNREFUSED port 443\" occurrences=30",
+    "evidence": "no listener after restart",
+    "resolution": "restored the failed service unit",
+    "runbook": "rb-socket.md",
+    "article": "tcp.md"
+  },
+  {
+    "id": "SYN-1021",
+    "title": "Burst throttling recovery",
+    "symptoms": "HTTP 429 Retry-After=30 during a canary release.",
+    "log": "component=lab-quota-1 event=\"HTTP 429 Retry-After=30\" occurrences=2",
+    "evidence": "retries dominate call volume",
+    "resolution": "bounded retries and added jitter",
+    "runbook": "rb-quota.md",
+    "article": "api-429.md"
+  },
+  {
+    "id": "SYN-1022",
+    "title": "Burst throttling recovery",
+    "symptoms": "HTTP 429 Retry-After=30 during a regional failover.",
+    "log": "component=lab-quota-2 event=\"HTTP 429 Retry-After=30\" occurrences=9",
+    "evidence": "independent workers consume one shared budget",
+    "resolution": "coordinated request pacing across workers",
+    "runbook": "rb-quota.md",
+    "article": "api-429.md"
+  },
+  {
+    "id": "SYN-1023",
+    "title": "Burst throttling recovery",
+    "symptoms": "HTTP 429 Retry-After=30 during peak workload.",
+    "log": "component=lab-quota-3 event=\"HTTP 429 Retry-After=30\" occurrences=16",
+    "evidence": "retries dominate call volume",
+    "resolution": "bounded retries and added jitter",
+    "runbook": "rb-quota.md",
+    "article": "api-429.md"
+  },
+  {
+    "id": "SYN-1024",
+    "title": "Burst throttling recovery",
+    "symptoms": "HTTP 429 Retry-After=30 during a scheduled maintenance window.",
+    "log": "component=lab-quota-4 event=\"HTTP 429 Retry-After=30\" occurrences=23",
+    "evidence": "independent workers consume one shared budget",
+    "resolution": "coordinated request pacing across workers",
+    "runbook": "rb-quota.md",
+    "article": "api-429.md"
+  },
+  {
+    "id": "SYN-1025",
+    "title": "Burst throttling recovery",
+    "symptoms": "HTTP 429 Retry-After=30 during a worker restart.",
+    "log": "component=lab-quota-5 event=\"HTTP 429 Retry-After=30\" occurrences=30",
+    "evidence": "retries dominate call volume",
+    "resolution": "bounded retries and added jitter",
+    "runbook": "rb-quota.md",
+    "article": "api-429.md"
+  },
+  {
+    "id": "SYN-1026",
+    "title": "Expired session triage",
+    "symptoms": "HTTP 401 invalid_token during a canary release.",
+    "log": "component=lab-auth-1 event=\"HTTP 401 invalid_token\" occurrences=2",
+    "evidence": "renewal stopped after a client update",
+    "resolution": "restored the supported refresh flow",
+    "runbook": "rb-auth.md",
+    "article": "api-401.md"
+  },
+  {
+    "id": "SYN-1027",
+    "title": "Expired session triage",
+    "symptoms": "HTTP 401 invalid_token during a regional failover.",
+    "log": "component=lab-auth-2 event=\"HTTP 401 invalid_token\" occurrences=9",
+    "evidence": "client targets the wrong environment",
+    "resolution": "corrected the issuer and environment pairing",
+    "runbook": "rb-auth.md",
+    "article": "api-401.md"
+  },
+  {
+    "id": "SYN-1028",
+    "title": "Expired session triage",
+    "symptoms": "HTTP 401 invalid_token during peak workload.",
+    "log": "component=lab-auth-3 event=\"HTTP 401 invalid_token\" occurrences=16",
+    "evidence": "renewal stopped after a client update",
+    "resolution": "restored the supported refresh flow",
+    "runbook": "rb-auth.md",
+    "article": "api-401.md"
+  },
+  {
+    "id": "SYN-1029",
+    "title": "Expired session triage",
+    "symptoms": "HTTP 401 invalid_token during a scheduled maintenance window.",
+    "log": "component=lab-auth-4 event=\"HTTP 401 invalid_token\" occurrences=23",
+    "evidence": "client targets the wrong environment",
+    "resolution": "corrected the issuer and environment pairing",
+    "runbook": "rb-auth.md",
+    "article": "api-401.md"
+  },
+  {
+    "id": "SYN-1030",
+    "title": "Expired session triage",
+    "symptoms": "HTTP 401 invalid_token during a worker restart.",
+    "log": "component=lab-auth-5 event=\"HTTP 401 invalid_token\" occurrences=30",
+    "evidence": "renewal stopped after a client update",
+    "resolution": "restored the supported refresh flow",
+    "runbook": "rb-auth.md",
+    "article": "api-401.md"
+  },
+  {
+    "id": "SYN-1031",
+    "title": "Resource access regression",
+    "symptoms": "HTTP 403 operation denied during a canary release.",
+    "log": "component=lab-access-1 event=\"HTTP 403 operation denied\" occurrences=2",
+    "evidence": "wrong workspace selected",
+    "resolution": "selected the assigned workspace",
+    "runbook": "rb-access.md",
+    "article": "api-403.md"
+  },
+  {
+    "id": "SYN-1032",
+    "title": "Resource access regression",
+    "symptoms": "HTTP 403 operation denied during a regional failover.",
+    "log": "component=lab-access-2 event=\"HTTP 403 operation denied\" occurrences=9",
+    "evidence": "service identity lacks an approved entitlement",
+    "resolution": "had the resource owner restore the scoped entitlement",
+    "runbook": "rb-access.md",
+    "article": "api-403.md"
+  },
+  {
+    "id": "SYN-1033",
+    "title": "Resource access regression",
+    "symptoms": "HTTP 403 operation denied during peak workload.",
+    "log": "component=lab-access-3 event=\"HTTP 403 operation denied\" occurrences=16",
+    "evidence": "wrong workspace selected",
+    "resolution": "selected the assigned workspace",
+    "runbook": "rb-access.md",
+    "article": "api-403.md"
+  },
+  {
+    "id": "SYN-1034",
+    "title": "Resource access regression",
+    "symptoms": "HTTP 403 operation denied during a scheduled maintenance window.",
+    "log": "component=lab-access-4 event=\"HTTP 403 operation denied\" occurrences=23",
+    "evidence": "service identity lacks an approved entitlement",
+    "resolution": "had the resource owner restore the scoped entitlement",
+    "runbook": "rb-access.md",
+    "article": "api-403.md"
+  },
+  {
+    "id": "SYN-1035",
+    "title": "Resource access regression",
+    "symptoms": "HTTP 403 operation denied during a worker restart.",
+    "log": "component=lab-access-5 event=\"HTTP 403 operation denied\" occurrences=30",
+    "evidence": "wrong workspace selected",
+    "resolution": "selected the assigned workspace",
+    "runbook": "rb-access.md",
+    "article": "api-403.md"
+  },
+  {
+    "id": "SYN-1036",
+    "title": "Database object missing after release",
+    "symptoms": "SQLSTATE 42P01 undefined_table during a canary release.",
+    "log": "component=lab-schema-1 event=\"SQLSTATE 42P01 undefined_table\" occurrences=2",
+    "evidence": "qualified lookup succeeds alone",
+    "resolution": "corrected the schema-qualified query",
+    "runbook": "rb-schema.md",
+    "article": "pg-schema.md"
+  },
+  {
+    "id": "SYN-1037",
+    "title": "Database object missing after release",
+    "symptoms": "SQLSTATE 42P01 undefined_table during a regional failover.",
+    "log": "component=lab-schema-2 event=\"SQLSTATE 42P01 undefined_table\" occurrences=9",
+    "evidence": "both lookups fail and a migration is pending",
+    "resolution": "applied the reviewed migration to the intended database",
+    "runbook": "rb-schema.md",
+    "article": "pg-schema.md"
+  },
+  {
+    "id": "SYN-1038",
+    "title": "Database object missing after release",
+    "symptoms": "SQLSTATE 42P01 undefined_table during peak workload.",
+    "log": "component=lab-schema-3 event=\"SQLSTATE 42P01 undefined_table\" occurrences=16",
+    "evidence": "qualified lookup succeeds alone",
+    "resolution": "corrected the schema-qualified query",
+    "runbook": "rb-schema.md",
+    "article": "pg-schema.md"
+  },
+  {
+    "id": "SYN-1039",
+    "title": "Database object missing after release",
+    "symptoms": "SQLSTATE 42P01 undefined_table during a scheduled maintenance window.",
+    "log": "component=lab-schema-4 event=\"SQLSTATE 42P01 undefined_table\" occurrences=23",
+    "evidence": "both lookups fail and a migration is pending",
+    "resolution": "applied the reviewed migration to the intended database",
+    "runbook": "rb-schema.md",
+    "article": "pg-schema.md"
+  },
+  {
+    "id": "SYN-1040",
+    "title": "Database object missing after release",
+    "symptoms": "SQLSTATE 42P01 undefined_table during a worker restart.",
+    "log": "component=lab-schema-5 event=\"SQLSTATE 42P01 undefined_table\" occurrences=30",
+    "evidence": "qualified lookup succeeds alone",
+    "resolution": "corrected the schema-qualified query",
+    "runbook": "rb-schema.md",
+    "article": "pg-schema.md"
+  },
+  {
+    "id": "SYN-1041",
+    "title": "Connection pool exhaustion",
+    "symptoms": "SQLSTATE 53300 too_many_connections during a canary release.",
+    "log": "component=lab-pool-1 event=\"SQLSTATE 53300 too_many_connections\" occurrences=2",
+    "evidence": "replica expansion multiplied idle sessions",
+    "resolution": "reduced each worker pool budget",
+    "runbook": "rb-pool.md",
+    "article": "pg-connections.md"
+  },
+  {
+    "id": "SYN-1042",
+    "title": "Connection pool exhaustion",
+    "symptoms": "SQLSTATE 53300 too_many_connections during a regional failover.",
+    "log": "component=lab-pool-2 event=\"SQLSTATE 53300 too_many_connections\" occurrences=9",
+    "evidence": "handles remain checked out after requests finish",
+    "resolution": "fixed the connection release path",
+    "runbook": "rb-pool.md",
+    "article": "pg-connections.md"
+  },
+  {
+    "id": "SYN-1043",
+    "title": "Connection pool exhaustion",
+    "symptoms": "SQLSTATE 53300 too_many_connections during peak workload.",
+    "log": "component=lab-pool-3 event=\"SQLSTATE 53300 too_many_connections\" occurrences=16",
+    "evidence": "replica expansion multiplied idle sessions",
+    "resolution": "reduced each worker pool budget",
+    "runbook": "rb-pool.md",
+    "article": "pg-connections.md"
+  },
+  {
+    "id": "SYN-1044",
+    "title": "Connection pool exhaustion",
+    "symptoms": "SQLSTATE 53300 too_many_connections during a scheduled maintenance window.",
+    "log": "component=lab-pool-4 event=\"SQLSTATE 53300 too_many_connections\" occurrences=23",
+    "evidence": "handles remain checked out after requests finish",
+    "resolution": "fixed the connection release path",
+    "runbook": "rb-pool.md",
+    "article": "pg-connections.md"
+  },
+  {
+    "id": "SYN-1045",
+    "title": "Connection pool exhaustion",
+    "symptoms": "SQLSTATE 53300 too_many_connections during a worker restart.",
+    "log": "component=lab-pool-5 event=\"SQLSTATE 53300 too_many_connections\" occurrences=30",
+    "evidence": "replica expansion multiplied idle sessions",
+    "resolution": "reduced each worker pool budget",
+    "runbook": "rb-pool.md",
+    "article": "pg-connections.md"
+  },
+  {
+    "id": "SYN-1046",
+    "title": "Blocked transaction response",
+    "symptoms": "wait_event_type=Lock update waiting during a canary release.",
+    "log": "component=lab-locks-1 event=\"wait_event_type=Lock update waiting\" occurrences=2",
+    "evidence": "blocker is idle in transaction",
+    "resolution": "coordinated a rollback with the transaction owner",
+    "runbook": "rb-locks.md",
+    "article": "pg-locks.md"
+  },
+  {
+    "id": "SYN-1047",
+    "title": "Blocked transaction response",
+    "symptoms": "wait_event_type=Lock update waiting during a regional failover.",
+    "log": "component=lab-locks-2 event=\"wait_event_type=Lock update waiting\" occurrences=9",
+    "evidence": "migration holds a long lock",
+    "resolution": "rescheduled the migration into a controlled window",
+    "runbook": "rb-locks.md",
+    "article": "pg-locks.md"
+  },
+  {
+    "id": "SYN-1048",
+    "title": "Blocked transaction response",
+    "symptoms": "wait_event_type=Lock update waiting during peak workload.",
+    "log": "component=lab-locks-3 event=\"wait_event_type=Lock update waiting\" occurrences=16",
+    "evidence": "blocker is idle in transaction",
+    "resolution": "coordinated a rollback with the transaction owner",
+    "runbook": "rb-locks.md",
+    "article": "pg-locks.md"
+  },
+  {
+    "id": "SYN-1049",
+    "title": "Blocked transaction response",
+    "symptoms": "wait_event_type=Lock update waiting during a scheduled maintenance window.",
+    "log": "component=lab-locks-4 event=\"wait_event_type=Lock update waiting\" occurrences=23",
+    "evidence": "migration holds a long lock",
+    "resolution": "rescheduled the migration into a controlled window",
+    "runbook": "rb-locks.md",
+    "article": "pg-locks.md"
+  },
+  {
+    "id": "SYN-1050",
+    "title": "Blocked transaction response",
+    "symptoms": "wait_event_type=Lock update waiting during a worker restart.",
+    "log": "component=lab-locks-5 event=\"wait_event_type=Lock update waiting\" occurrences=30",
+    "evidence": "blocker is idle in transaction",
+    "resolution": "coordinated a rollback with the transaction owner",
+    "runbook": "rb-locks.md",
+    "article": "pg-locks.md"
+  },
+  {
+    "id": "SYN-1051",
+    "title": "File creation failure",
+    "symptoms": "ENOSPC no space left on device during a canary release.",
+    "log": "component=lab-storage-1 event=\"ENOSPC no space left on device\" occurrences=2",
+    "evidence": "inodes exhausted by tiny spool files",
+    "resolution": "applied the approved spool retention policy",
+    "runbook": "rb-storage.md",
+    "article": "linux-disk.md"
+  },
+  {
+    "id": "SYN-1052",
+    "title": "File creation failure",
+    "symptoms": "ENOSPC no space left on device during a regional failover.",
+    "log": "component=lab-storage-2 event=\"ENOSPC no space left on device\" occurrences=9",
+    "evidence": "blocks exhausted by an unbounded cache",
+    "resolution": "bounded cache growth and reclaimed disposable data",
+    "runbook": "rb-storage.md",
+    "article": "linux-disk.md"
+  },
+  {
+    "id": "SYN-1053",
+    "title": "File creation failure",
+    "symptoms": "ENOSPC no space left on device during peak workload.",
+    "log": "component=lab-storage-3 event=\"ENOSPC no space left on device\" occurrences=16",
+    "evidence": "inodes exhausted by tiny spool files",
+    "resolution": "applied the approved spool retention policy",
+    "runbook": "rb-storage.md",
+    "article": "linux-disk.md"
+  },
+  {
+    "id": "SYN-1054",
+    "title": "File creation failure",
+    "symptoms": "ENOSPC no space left on device during a scheduled maintenance window.",
+    "log": "component=lab-storage-4 event=\"ENOSPC no space left on device\" occurrences=23",
+    "evidence": "blocks exhausted by an unbounded cache",
+    "resolution": "bounded cache growth and reclaimed disposable data",
+    "runbook": "rb-storage.md",
+    "article": "linux-disk.md"
+  },
+  {
+    "id": "SYN-1055",
+    "title": "File creation failure",
+    "symptoms": "ENOSPC no space left on device during a worker restart.",
+    "log": "component=lab-storage-5 event=\"ENOSPC no space left on device\" occurrences=30",
+    "evidence": "inodes exhausted by tiny spool files",
+    "resolution": "applied the approved spool retention policy",
+    "runbook": "rb-storage.md",
+    "article": "linux-disk.md"
+  },
+  {
+    "id": "SYN-1056",
+    "title": "Descriptor pressure",
+    "symptoms": "EMFILE too many open files during a canary release.",
+    "log": "component=lab-handles-1 event=\"EMFILE too many open files\" occurrences=2",
+    "evidence": "sockets accumulate after requests end",
+    "resolution": "patched the missing client cleanup",
+    "runbook": "rb-handles.md",
+    "article": "linux-files.md"
+  },
+  {
+    "id": "SYN-1057",
+    "title": "Descriptor pressure",
+    "symptoms": "EMFILE too many open files during a regional failover.",
+    "log": "component=lab-handles-2 event=\"EMFILE too many open files\" occurrences=9",
+    "evidence": "normal peak demand exceeds the configured limit",
+    "resolution": "bounded concurrency to fit the measured descriptor budget",
+    "runbook": "rb-handles.md",
+    "article": "linux-files.md"
+  },
+  {
+    "id": "SYN-1058",
+    "title": "Descriptor pressure",
+    "symptoms": "EMFILE too many open files during peak workload.",
+    "log": "component=lab-handles-3 event=\"EMFILE too many open files\" occurrences=16",
+    "evidence": "sockets accumulate after requests end",
+    "resolution": "patched the missing client cleanup",
+    "runbook": "rb-handles.md",
+    "article": "linux-files.md"
+  },
+  {
+    "id": "SYN-1059",
+    "title": "Descriptor pressure",
+    "symptoms": "EMFILE too many open files during a scheduled maintenance window.",
+    "log": "component=lab-handles-4 event=\"EMFILE too many open files\" occurrences=23",
+    "evidence": "normal peak demand exceeds the configured limit",
+    "resolution": "bounded concurrency to fit the measured descriptor budget",
+    "runbook": "rb-handles.md",
+    "article": "linux-files.md"
+  },
+  {
+    "id": "SYN-1060",
+    "title": "Descriptor pressure",
+    "symptoms": "EMFILE too many open files during a worker restart.",
+    "log": "component=lab-handles-5 event=\"EMFILE too many open files\" occurrences=30",
+    "evidence": "sockets accumulate after requests end",
+    "resolution": "patched the missing client cleanup",
+    "runbook": "rb-handles.md",
+    "article": "linux-files.md"
+  },
+  {
+    "id": "SYN-1061",
+    "title": "Container exit investigation",
+    "symptoms": "container exited restart count rising during a canary release.",
+    "log": "component=lab-container-1 event=\"container exited restart count rising\" occurrences=2",
+    "evidence": "OOM flag and host memory events agree",
+    "resolution": "reduced work batch size to fit the memory envelope",
+    "runbook": "rb-container.md",
+    "article": "docker-restarts.md"
+  },
+  {
+    "id": "SYN-1062",
+    "title": "Container exit investigation",
+    "symptoms": "container exited restart count rising during a regional failover.",
+    "log": "component=lab-container-2 event=\"container exited restart count rising\" occurrences=9",
+    "evidence": "startup reports a missing setting",
+    "resolution": "restored the required configuration key",
+    "runbook": "rb-container.md",
+    "article": "docker-restarts.md"
+  },
+  {
+    "id": "SYN-1063",
+    "title": "Container exit investigation",
+    "symptoms": "container exited restart count rising during peak workload.",
+    "log": "component=lab-container-3 event=\"container exited restart count rising\" occurrences=16",
+    "evidence": "OOM flag and host memory events agree",
+    "resolution": "reduced work batch size to fit the memory envelope",
+    "runbook": "rb-container.md",
+    "article": "docker-restarts.md"
+  },
+  {
+    "id": "SYN-1064",
+    "title": "Container exit investigation",
+    "symptoms": "container exited restart count rising during a scheduled maintenance window.",
+    "log": "component=lab-container-4 event=\"container exited restart count rising\" occurrences=23",
+    "evidence": "startup reports a missing setting",
+    "resolution": "restored the required configuration key",
+    "runbook": "rb-container.md",
+    "article": "docker-restarts.md"
+  },
+  {
+    "id": "SYN-1065",
+    "title": "Container exit investigation",
+    "symptoms": "container exited restart count rising during a worker restart.",
+    "log": "component=lab-container-5 event=\"container exited restart count rising\" occurrences=30",
+    "evidence": "OOM flag and host memory events agree",
+    "resolution": "reduced work batch size to fit the memory envelope",
+    "runbook": "rb-container.md",
+    "article": "docker-restarts.md"
+  },
+  {
+    "id": "SYN-1066",
+    "title": "Image pull incident",
+    "symptoms": "ErrImagePull ImagePullBackOff during a canary release.",
+    "log": "component=lab-registry-1 event=\"ErrImagePull ImagePullBackOff\" occurrences=2",
+    "evidence": "manifest unknown for deployed tag",
+    "resolution": "corrected the release digest",
+    "runbook": "rb-registry.md",
+    "article": "k8s-image.md"
+  },
+  {
+    "id": "SYN-1067",
+    "title": "Image pull incident",
+    "symptoms": "ErrImagePull ImagePullBackOff during a regional failover.",
+    "log": "component=lab-registry-2 event=\"ErrImagePull ImagePullBackOff\" occurrences=9",
+    "evidence": "registry denies the pull",
+    "resolution": "restored the approved image pull secret reference",
+    "runbook": "rb-registry.md",
+    "article": "k8s-image.md"
+  },
+  {
+    "id": "SYN-1068",
+    "title": "Image pull incident",
+    "symptoms": "ErrImagePull ImagePullBackOff during peak workload.",
+    "log": "component=lab-registry-3 event=\"ErrImagePull ImagePullBackOff\" occurrences=16",
+    "evidence": "manifest unknown for deployed tag",
+    "resolution": "corrected the release digest",
+    "runbook": "rb-registry.md",
+    "article": "k8s-image.md"
+  },
+  {
+    "id": "SYN-1069",
+    "title": "Image pull incident",
+    "symptoms": "ErrImagePull ImagePullBackOff during a scheduled maintenance window.",
+    "log": "component=lab-registry-4 event=\"ErrImagePull ImagePullBackOff\" occurrences=23",
+    "evidence": "registry denies the pull",
+    "resolution": "restored the approved image pull secret reference",
+    "runbook": "rb-registry.md",
+    "article": "k8s-image.md"
+  },
+  {
+    "id": "SYN-1070",
+    "title": "Image pull incident",
+    "symptoms": "ErrImagePull ImagePullBackOff during a worker restart.",
+    "log": "component=lab-registry-5 event=\"ErrImagePull ImagePullBackOff\" occurrences=30",
+    "evidence": "manifest unknown for deployed tag",
+    "resolution": "corrected the release digest",
+    "runbook": "rb-registry.md",
+    "article": "k8s-image.md"
+  },
+  {
+    "id": "SYN-1071",
+    "title": "No ready replicas",
+    "symptoms": "readiness probe failed HTTP 503 during a canary release.",
+    "log": "component=lab-probe-1 event=\"readiness probe failed HTTP 503\" occurrences=2",
+    "evidence": "probe checks an obsolete route",
+    "resolution": "restored the correct probe path",
+    "runbook": "rb-probe.md",
+    "article": "k8s-probe.md"
+  },
+  {
+    "id": "SYN-1072",
+    "title": "No ready replicas",
+    "symptoms": "readiness probe failed HTTP 503 during a regional failover.",
+    "log": "component=lab-probe-2 event=\"readiness probe failed HTTP 503\" occurrences=9",
+    "evidence": "application waits on unavailable storage",
+    "resolution": "restored storage connectivity",
+    "runbook": "rb-probe.md",
+    "article": "k8s-probe.md"
+  },
+  {
+    "id": "SYN-1073",
+    "title": "No ready replicas",
+    "symptoms": "readiness probe failed HTTP 503 during peak workload.",
+    "log": "component=lab-probe-3 event=\"readiness probe failed HTTP 503\" occurrences=16",
+    "evidence": "probe checks an obsolete route",
+    "resolution": "restored the correct probe path",
+    "runbook": "rb-probe.md",
+    "article": "k8s-probe.md"
+  },
+  {
+    "id": "SYN-1074",
+    "title": "No ready replicas",
+    "symptoms": "readiness probe failed HTTP 503 during a scheduled maintenance window.",
+    "log": "component=lab-probe-4 event=\"readiness probe failed HTTP 503\" occurrences=23",
+    "evidence": "application waits on unavailable storage",
+    "resolution": "restored storage connectivity",
+    "runbook": "rb-probe.md",
+    "article": "k8s-probe.md"
+  },
+  {
+    "id": "SYN-1075",
+    "title": "No ready replicas",
+    "symptoms": "readiness probe failed HTTP 503 during a worker restart.",
+    "log": "component=lab-probe-5 event=\"readiness probe failed HTTP 503\" occurrences=30",
+    "evidence": "probe checks an obsolete route",
+    "resolution": "restored the correct probe path",
+    "runbook": "rb-probe.md",
+    "article": "k8s-probe.md"
+  },
+  {
+    "id": "SYN-1076",
+    "title": "Unschedulable workload",
+    "symptoms": "FailedScheduling Insufficient cpu during a canary release.",
+    "log": "component=lab-schedule-1 event=\"FailedScheduling Insufficient cpu\" occurrences=2",
+    "evidence": "no eligible node has sufficient headroom",
+    "resolution": "provisioned capacity in the eligible node group",
+    "runbook": "rb-schedule.md",
+    "article": "k8s-pending.md"
+  },
+  {
+    "id": "SYN-1077",
+    "title": "Unschedulable workload",
+    "symptoms": "FailedScheduling Insufficient cpu during a regional failover.",
+    "log": "component=lab-schedule-2 event=\"FailedScheduling Insufficient cpu\" occurrences=9",
+    "evidence": "an obsolete selector excludes available nodes",
+    "resolution": "corrected the workload selector",
+    "runbook": "rb-schedule.md",
+    "article": "k8s-pending.md"
+  },
+  {
+    "id": "SYN-1078",
+    "title": "Unschedulable workload",
+    "symptoms": "FailedScheduling Insufficient cpu during peak workload.",
+    "log": "component=lab-schedule-3 event=\"FailedScheduling Insufficient cpu\" occurrences=16",
+    "evidence": "no eligible node has sufficient headroom",
+    "resolution": "provisioned capacity in the eligible node group",
+    "runbook": "rb-schedule.md",
+    "article": "k8s-pending.md"
+  },
+  {
+    "id": "SYN-1079",
+    "title": "Unschedulable workload",
+    "symptoms": "FailedScheduling Insufficient cpu during a scheduled maintenance window.",
+    "log": "component=lab-schedule-4 event=\"FailedScheduling Insufficient cpu\" occurrences=23",
+    "evidence": "an obsolete selector excludes available nodes",
+    "resolution": "corrected the workload selector",
+    "runbook": "rb-schedule.md",
+    "article": "k8s-pending.md"
+  },
+  {
+    "id": "SYN-1080",
+    "title": "Unschedulable workload",
+    "symptoms": "FailedScheduling Insufficient cpu during a worker restart.",
+    "log": "component=lab-schedule-5 event=\"FailedScheduling Insufficient cpu\" occurrences=30",
+    "evidence": "no eligible node has sufficient headroom",
+    "resolution": "provisioned capacity in the eligible node group",
+    "runbook": "rb-schedule.md",
+    "article": "k8s-pending.md"
+  },
+  {
+    "id": "SYN-1081",
+    "title": "Empty knowledge search",
+    "symptoms": "search returned zero candidates during a canary release.",
+    "log": "component=lab-index-1 event=\"search returned zero candidates\" occurrences=2",
+    "evidence": "no indexed chunks exist",
+    "resolution": "seeded the reviewed Markdown corpus",
+    "runbook": "rb-index.md",
+    "article": "rag-empty.md"
+  },
+  {
+    "id": "SYN-1082",
+    "title": "Empty knowledge search",
+    "symptoms": "search returned zero candidates during a regional failover.",
+    "log": "component=lab-index-2 event=\"search returned zero candidates\" occurrences=9",
+    "evidence": "stored model differs from current model",
+    "resolution": "reindexed the documents under the selected provider",
+    "runbook": "rb-index.md",
+    "article": "rag-empty.md"
+  },
+  {
+    "id": "SYN-1083",
+    "title": "Empty knowledge search",
+    "symptoms": "search returned zero candidates during peak workload.",
+    "log": "component=lab-index-3 event=\"search returned zero candidates\" occurrences=16",
+    "evidence": "no indexed chunks exist",
+    "resolution": "seeded the reviewed Markdown corpus",
+    "runbook": "rb-index.md",
+    "article": "rag-empty.md"
+  },
+  {
+    "id": "SYN-1084",
+    "title": "Empty knowledge search",
+    "symptoms": "search returned zero candidates during a scheduled maintenance window.",
+    "log": "component=lab-index-4 event=\"search returned zero candidates\" occurrences=23",
+    "evidence": "stored model differs from current model",
+    "resolution": "reindexed the documents under the selected provider",
+    "runbook": "rb-index.md",
+    "article": "rag-empty.md"
+  },
+  {
+    "id": "SYN-1085",
+    "title": "Empty knowledge search",
+    "symptoms": "search returned zero candidates during a worker restart.",
+    "log": "component=lab-index-5 event=\"search returned zero candidates\" occurrences=30",
+    "evidence": "no indexed chunks exist",
+    "resolution": "seeded the reviewed Markdown corpus",
+    "runbook": "rb-index.md",
+    "article": "rag-empty.md"
+  },
+  {
+    "id": "SYN-1086",
+    "title": "Retired advice in chat",
+    "symptoms": "answer references superseded instructions during a canary release.",
+    "log": "component=lab-stale-1 event=\"answer references superseded instructions\" occurrences=2",
+    "evidence": "source file edited without upload",
+    "resolution": "uploaded corrected text under the stable name",
+    "runbook": "rb-stale.md",
+    "article": "rag-stale.md"
+  },
+  {
+    "id": "SYN-1087",
+    "title": "Retired advice in chat",
+    "symptoms": "answer references superseded instructions during a regional failover.",
+    "log": "component=lab-stale-2 event=\"answer references superseded instructions\" occurrences=9",
+    "evidence": "saved chat shows an earlier snapshot",
+    "resolution": "opened a fresh search and verified the current revision",
+    "runbook": "rb-stale.md",
+    "article": "rag-stale.md"
+  },
+  {
+    "id": "SYN-1088",
+    "title": "Retired advice in chat",
+    "symptoms": "answer references superseded instructions during peak workload.",
+    "log": "component=lab-stale-3 event=\"answer references superseded instructions\" occurrences=16",
+    "evidence": "source file edited without upload",
+    "resolution": "uploaded corrected text under the stable name",
+    "runbook": "rb-stale.md",
+    "article": "rag-stale.md"
+  },
+  {
+    "id": "SYN-1089",
+    "title": "Retired advice in chat",
+    "symptoms": "answer references superseded instructions during a scheduled maintenance window.",
+    "log": "component=lab-stale-4 event=\"answer references superseded instructions\" occurrences=23",
+    "evidence": "saved chat shows an earlier snapshot",
+    "resolution": "opened a fresh search and verified the current revision",
+    "runbook": "rb-stale.md",
+    "article": "rag-stale.md"
+  },
+  {
+    "id": "SYN-1090",
+    "title": "Retired advice in chat",
+    "symptoms": "answer references superseded instructions during a worker restart.",
+    "log": "component=lab-stale-5 event=\"answer references superseded instructions\" occurrences=30",
+    "evidence": "source file edited without upload",
+    "resolution": "uploaded corrected text under the stable name",
+    "runbook": "rb-stale.md",
+    "article": "rag-stale.md"
+  },
+  {
+    "id": "SYN-1091",
+    "title": "Missing diagnostic passage",
+    "symptoms": "expected diagnosis absent from top five during a canary release.",
+    "log": "component=lab-rank-1 event=\"expected diagnosis absent from top five\" occurrences=2",
+    "evidence": "competing symptom sections outrank the commands",
+    "resolution": "clarified the symptom and purpose of the diagnostic check",
+    "runbook": "rb-rank.md",
+    "article": "rag-relevance.md"
+  },
+  {
+    "id": "SYN-1092",
+    "title": "Missing diagnostic passage",
+    "symptoms": "expected diagnosis absent from top five during a regional failover.",
+    "log": "component=lab-rank-2 event=\"expected diagnosis absent from top five\" occurrences=9",
+    "evidence": "passage split separates the condition from its command",
+    "resolution": "kept the condition and command together under one heading",
+    "runbook": "rb-rank.md",
+    "article": "rag-relevance.md"
+  },
+  {
+    "id": "SYN-1093",
+    "title": "Missing diagnostic passage",
+    "symptoms": "expected diagnosis absent from top five during peak workload.",
+    "log": "component=lab-rank-3 event=\"expected diagnosis absent from top five\" occurrences=16",
+    "evidence": "competing symptom sections outrank the commands",
+    "resolution": "clarified the symptom and purpose of the diagnostic check",
+    "runbook": "rb-rank.md",
+    "article": "rag-relevance.md"
+  },
+  {
+    "id": "SYN-1094",
+    "title": "Missing diagnostic passage",
+    "symptoms": "expected diagnosis absent from top five during a scheduled maintenance window.",
+    "log": "component=lab-rank-4 event=\"expected diagnosis absent from top five\" occurrences=23",
+    "evidence": "passage split separates the condition from its command",
+    "resolution": "kept the condition and command together under one heading",
+    "runbook": "rb-rank.md",
+    "article": "rag-relevance.md"
+  },
+  {
+    "id": "SYN-1095",
+    "title": "Missing diagnostic passage",
+    "symptoms": "expected diagnosis absent from top five during a worker restart.",
+    "log": "component=lab-rank-5 event=\"expected diagnosis absent from top five\" occurrences=30",
+    "evidence": "competing symptom sections outrank the commands",
+    "resolution": "clarified the symptom and purpose of the diagnostic check",
+    "runbook": "rb-rank.md",
+    "article": "rag-relevance.md"
+  },
+  {
+    "id": "SYN-1096",
+    "title": "Hosted model latency",
+    "symptoms": "model request timed out HTTP 504 during a canary release.",
+    "log": "component=lab-provider-1 event=\"model request timed out HTTP 504\" occurrences=2",
+    "evidence": "embedding requests also time out",
+    "resolution": "restored the provider network path",
+    "runbook": "rb-provider.md",
+    "article": "rag-timeout.md"
+  },
+  {
+    "id": "SYN-1097",
+    "title": "Hosted model latency",
+    "symptoms": "model request timed out HTTP 504 during a regional failover.",
+    "log": "component=lab-provider-2 event=\"model request timed out HTTP 504\" occurrences=9",
+    "evidence": "only long generations exceed the deadline",
+    "resolution": "reduced excessive context and aligned request budgets",
+    "runbook": "rb-provider.md",
+    "article": "rag-timeout.md"
+  },
+  {
+    "id": "SYN-1098",
+    "title": "Hosted model latency",
+    "symptoms": "model request timed out HTTP 504 during peak workload.",
+    "log": "component=lab-provider-3 event=\"model request timed out HTTP 504\" occurrences=16",
+    "evidence": "embedding requests also time out",
+    "resolution": "restored the provider network path",
+    "runbook": "rb-provider.md",
+    "article": "rag-timeout.md"
+  },
+  {
+    "id": "SYN-1099",
+    "title": "Hosted model latency",
+    "symptoms": "model request timed out HTTP 504 during a scheduled maintenance window.",
+    "log": "component=lab-provider-4 event=\"model request timed out HTTP 504\" occurrences=23",
+    "evidence": "only long generations exceed the deadline",
+    "resolution": "reduced excessive context and aligned request budgets",
+    "runbook": "rb-provider.md",
+    "article": "rag-timeout.md"
+  },
+  {
+    "id": "SYN-1100",
+    "title": "Hosted model latency",
+    "symptoms": "model request timed out HTTP 504 during a worker restart.",
+    "log": "component=lab-provider-5 event=\"model request timed out HTTP 504\" occurrences=30",
+    "evidence": "embedding requests also time out",
+    "resolution": "restored the provider network path",
+    "runbook": "rb-provider.md",
+    "article": "rag-timeout.md"
+  }
+]

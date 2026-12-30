@@ -1,0 +1,1671 @@
+{
+  "split": "development",
+  "articles_and_runbooks": 70,
+  "corpus_sha256": "81565eca68c34fcbcd9b5686188cb0ec2b906af950ef9e3502286f57ebc3f92c",
+  "embedding": "BAAI/bge-small-en-v1.5",
+  "cross_encoder": "Xenova/ms-marco-MiniLM-L-6-v2",
+  "versions": {
+    "fastembed": "0.10.0",
+    "onnxruntime": "1.32.0",
+    "tiktoken": "0.14.0"
+  },
+  "chunk_tokens": 500,
+  "overlap": 75,
+  "provider_cost_usd": 0,
+  "experiments": {
+    "vector": {
+      "summary": {
+        "found": 21,
+        "cited": 18,
+        "positive": 24,
+        "abstained": 4,
+        "negative": 6,
+        "mrr5": 0.318,
+        "median_ms": 24.46,
+        "p95_ms": 39.46
+      },
+      "cases": [
+        {
+          "question": "SQLSTATE 42P01 on startup, table exists in psql",
+          "kind": "code",
+          "source": "pg-schema.md#diagnosis",
+          "ms": 31.58,
+          "rank": 2,
+          "selected": [
+            "pg-schema.md#diagnosis",
+            "pg-schema.md#symptoms"
+          ],
+          "top": "pg-schema.md#symptoms",
+          "cosine": 0.77942,
+          "decision": "extractive"
+        },
+        {
+          "question": "EMFILE after thousands of connections",
+          "kind": "code",
+          "source": "linux-files.md#diagnosis",
+          "ms": 25.72,
+          "rank": 4,
+          "selected": [
+            "linux-files.md#diagnosis",
+            "linux-files.md#symptoms"
+          ],
+          "top": "linux-files.md#symptoms",
+          "cosine": 0.71508,
+          "decision": "extractive"
+        },
+        {
+          "question": "ENOSPC even though df reports gigabytes available",
+          "kind": "code",
+          "source": "linux-disk.md#diagnosis",
+          "ms": 30.95,
+          "rank": null,
+          "selected": [
+            "rb-storage.md#triage"
+          ],
+          "top": "rb-storage.md#triage",
+          "cosine": 0.70888,
+          "decision": "extractive"
+        },
+        {
+          "question": "FATAL 53300 opening new database sessions",
+          "kind": "code",
+          "source": "pg-connections.md#diagnosis",
+          "ms": 32.33,
+          "rank": 3,
+          "selected": [
+            "pg-auth.md#escalation",
+            "pg-auth.md#resolution"
+          ],
+          "top": "pg-auth.md#escalation",
+          "cosine": 0.63773,
+          "decision": "extractive"
+        },
+        {
+          "question": "HTTP 429 and Retry-After after workers scaled",
+          "kind": "code",
+          "source": "api-429.md#diagnosis",
+          "ms": 39.46,
+          "rank": 3,
+          "selected": [
+            "api-429.md#diagnosis",
+            "api-429.md#symptoms"
+          ],
+          "top": "api-429.md#symptoms",
+          "cosine": 0.80645,
+          "decision": "extractive"
+        },
+        {
+          "question": "ErrImagePull then ImagePullBackOff on new nodes",
+          "kind": "code",
+          "source": "k8s-image.md#diagnosis",
+          "ms": 44.34,
+          "rank": 5,
+          "selected": [
+            "k8s-image.md#diagnosis",
+            "k8s-image.md#escalation"
+          ],
+          "top": "k8s-image.md#escalation",
+          "cosine": 0.76843,
+          "decision": "extractive"
+        },
+        {
+          "question": "nginx shows 502 Bad Gateway after rolling release",
+          "kind": "code",
+          "source": "net-502.md#diagnosis",
+          "ms": 36.76,
+          "rank": 2,
+          "selected": [
+            "net-504.md#diagnosis",
+            "net-504.md#escalation"
+          ],
+          "top": "net-504.md#diagnosis",
+          "cosine": 0.73615,
+          "decision": "extractive"
+        },
+        {
+          "question": "Container keeps dying after deploy. Should I increase memory?",
+          "kind": "ambiguous",
+          "source": "docker-restarts.md#diagnosis",
+          "ms": 31.3,
+          "rank": 4,
+          "selected": [
+            "docker-restarts.md#diagnosis",
+            "docker-restarts.md#escalation"
+          ],
+          "top": "docker-restarts.md#escalation",
+          "cosine": 0.7724,
+          "decision": "extractive"
+        },
+        {
+          "question": "The process is alive but no pod is ready to serve",
+          "kind": "ambiguous",
+          "source": "k8s-probe.md#diagnosis",
+          "ms": 27.56,
+          "rank": null,
+          "selected": [
+            "k8s-probe.md#symptoms",
+            "k8s-probe.md#resolution"
+          ],
+          "top": "k8s-probe.md#symptoms",
+          "cosine": 0.76244,
+          "decision": "extractive"
+        },
+        {
+          "question": "The port rejects me instantly. Is the service listening?",
+          "kind": "ambiguous",
+          "source": "tcp.md#diagnosis",
+          "ms": 26.13,
+          "rank": 4,
+          "selected": [
+            "tcp.md#diagnosis",
+            "tcp.md#escalation"
+          ],
+          "top": "tcp.md#escalation",
+          "cosine": 0.73793,
+          "decision": "extractive"
+        },
+        {
+          "question": "A TCP client waits for ages before giving up",
+          "kind": "ambiguous",
+          "source": "net-timeout.md#diagnosis",
+          "ms": 23.48,
+          "rank": 4,
+          "selected": [
+            "tcp.md#escalation",
+            "tcp.md#symptoms"
+          ],
+          "top": "tcp.md#escalation",
+          "cosine": 0.77549,
+          "decision": "extractive"
+        },
+        {
+          "question": "Our host has high load but processors look idle",
+          "kind": "ambiguous",
+          "source": "linux-load.md#diagnosis",
+          "ms": 22.17,
+          "rank": 4,
+          "selected": [
+            "linux-load.md#diagnosis",
+            "linux-load.md#symptoms"
+          ],
+          "top": "linux-load.md#symptoms",
+          "cosine": 0.75418,
+          "decision": "extractive"
+        },
+        {
+          "question": "One database write hangs while readers are fine",
+          "kind": "ambiguous",
+          "source": "pg-locks.md#diagnosis",
+          "ms": 19.8,
+          "rank": null,
+          "selected": [
+            "pg-locks.md#symptoms"
+          ],
+          "top": "pg-locks.md#symptoms",
+          "cosine": 0.71259,
+          "decision": "extractive"
+        },
+        {
+          "question": "Only the numeric address works on my laptop",
+          "kind": "paraphrase",
+          "source": "dns.md#diagnosis",
+          "ms": 20.47,
+          "rank": 5,
+          "selected": [
+            "dns.md#diagnosis",
+            "dns.md#escalation"
+          ],
+          "top": "dns.md#escalation",
+          "cosine": 0.62071,
+          "decision": "extractive"
+        },
+        {
+          "question": "My web container cannot talk to its neighboring db via localhost",
+          "kind": "paraphrase",
+          "source": "docker-network.md#diagnosis",
+          "ms": 22.14,
+          "rank": 5,
+          "selected": [
+            "docker-network.md#diagnosis",
+            "docker-network.md#symptoms"
+          ],
+          "top": "docker-network.md#symptoms",
+          "cosine": 0.74616,
+          "decision": "extractive"
+        },
+        {
+          "question": "The assistant repeats retired advice after I edited the article",
+          "kind": "paraphrase",
+          "source": "rag-stale.md#diagnosis",
+          "ms": 20.0,
+          "rank": 5,
+          "selected": [
+            "rag-stale.md#diagnosis",
+            "rag-stale.md#symptoms"
+          ],
+          "top": "rag-stale.md#symptoms",
+          "cosine": 0.68771,
+          "decision": "extractive"
+        },
+        {
+          "question": "Page works but container health check keeps failing",
+          "kind": "paraphrase",
+          "source": "docker-health.md#diagnosis",
+          "ms": 20.38,
+          "rank": 1,
+          "selected": [
+            "docker-health.md#diagnosis",
+            "docker-health.md#symptoms"
+          ],
+          "top": "docker-health.md#diagnosis",
+          "cosine": 0.7616,
+          "decision": "extractive"
+        },
+        {
+          "question": "Yesterday's data shows up on read endpoints after a successful update",
+          "kind": "paraphrase",
+          "source": "pg-replica.md#diagnosis",
+          "ms": 26.9,
+          "rank": 4,
+          "selected": [
+            "pg-replica.md#diagnosis",
+            "pg-replica.md#symptoms"
+          ],
+          "top": "pg-replica.md#symptoms",
+          "cosine": 0.70814,
+          "decision": "extractive"
+        },
+        {
+          "question": "A customer got two orders after one checkout timed out",
+          "kind": "paraphrase",
+          "source": "api-duplicate.md#diagnosis",
+          "ms": 25.2,
+          "rank": 4,
+          "selected": [
+            "api-duplicate.md#diagnosis",
+            "api-duplicate.md#symptoms"
+          ],
+          "top": "api-duplicate.md#symptoms",
+          "cosine": 0.71931,
+          "decision": "extractive"
+        },
+        {
+          "question": "Kubernetes service DNS works yet the endpoint list is empty",
+          "kind": "paraphrase",
+          "source": "k8s-service.md#diagnosis",
+          "ms": 26.08,
+          "rank": 3,
+          "selected": [
+            "k8s-service.md#diagnosis",
+            "k8s-service.md#symptoms"
+          ],
+          "top": "k8s-service.md#symptoms",
+          "cosine": 0.7606,
+          "decision": "extractive"
+        },
+        {
+          "question": "Readiness is green but semantic queries find no passages",
+          "kind": "paraphrase",
+          "source": "rag-empty.md#diagnosis",
+          "ms": 22.42,
+          "rank": 1,
+          "selected": [
+            "rag-empty.md#diagnosis",
+            "rag-empty.md#symptoms"
+          ],
+          "top": "rag-empty.md#diagnosis",
+          "cosine": 0.68137,
+          "decision": "extractive"
+        },
+        {
+          "question": "My shell script works interactively but misses its scheduled run",
+          "kind": "paraphrase",
+          "source": "linux-cron.md#diagnosis",
+          "ms": 25.35,
+          "rank": 3,
+          "selected": [
+            "linux-cron.md#diagnosis",
+            "linux-cron.md#symptoms"
+          ],
+          "top": "linux-cron.md#symptoms",
+          "cosine": 0.74471,
+          "decision": "extractive"
+        },
+        {
+          "question": "A new domain fails HTTPS verification with the wrong hostname",
+          "kind": "paraphrase",
+          "source": "net-tls.md#diagnosis",
+          "ms": 23.73,
+          "rank": 2,
+          "selected": [
+            "net-tls.md#diagnosis",
+            "net-tls.md#resolution"
+          ],
+          "top": "net-tls.md#resolution",
+          "cosine": 0.7951,
+          "decision": "extractive"
+        },
+        {
+          "question": "ProgressDeadlineExceeded on a deployment with old and new replicas",
+          "kind": "code",
+          "source": "k8s-rollout.md#diagnosis",
+          "ms": 26.73,
+          "rank": 4,
+          "selected": [
+            "k8s-rollout.md#diagnosis",
+            "k8s-rollout.md#symptoms"
+          ],
+          "top": "k8s-rollout.md#symptoms",
+          "cosine": 0.81397,
+          "decision": "extractive"
+        },
+        {
+          "question": "Who signs off our production rollbacks?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 22.27,
+          "rank": null,
+          "selected": [
+            "rb-deadline.md#triage"
+          ],
+          "top": "rb-deadline.md#triage",
+          "cosine": 0.65761,
+          "decision": "extractive"
+        },
+        {
+          "question": "What is the price of our platinum plan?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 23.26,
+          "rank": null,
+          "selected": [],
+          "top": "k8s-pending.md#escalation",
+          "cosine": 0.53307,
+          "decision": "clarify"
+        },
+        {
+          "question": "What is the payroll date for our engineers?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 22.54,
+          "rank": null,
+          "selected": [],
+          "top": "rb-deadline.md#triage",
+          "cosine": 0.57925,
+          "decision": "clarify"
+        },
+        {
+          "question": "Which director owns the network operations budget?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 21.98,
+          "rank": null,
+          "selected": [],
+          "top": "rb-access.md#triage",
+          "cosine": 0.53962,
+          "decision": "clarify"
+        },
+        {
+          "question": "How many vacation days do I have left?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 23.27,
+          "rank": null,
+          "selected": [],
+          "top": "pg-connections.md#resolution",
+          "cosine": 0.54792,
+          "decision": "clarify"
+        },
+        {
+          "question": "What is our contractual response time for account Cedar?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 23.53,
+          "rank": null,
+          "selected": [
+            "rb-deadline.md#triage"
+          ],
+          "top": "rb-deadline.md#triage",
+          "cosine": 0.64798,
+          "decision": "extractive"
+        }
+      ]
+    },
+    "hybrid": {
+      "summary": {
+        "found": 21,
+        "cited": 17,
+        "positive": 24,
+        "abstained": 4,
+        "negative": 6,
+        "mrr5": 0.42,
+        "median_ms": 37.67,
+        "p95_ms": 45.96
+      },
+      "cases": [
+        {
+          "question": "SQLSTATE 42P01 on startup, table exists in psql",
+          "kind": "code",
+          "source": "pg-schema.md#diagnosis",
+          "ms": 45.53,
+          "rank": 2,
+          "selected": [
+            "pg-schema.md#diagnosis",
+            "pg-schema.md#symptoms"
+          ],
+          "top": "pg-schema.md#symptoms",
+          "cosine": 0.77942,
+          "decision": "extractive"
+        },
+        {
+          "question": "EMFILE after thousands of connections",
+          "kind": "code",
+          "source": "linux-files.md#diagnosis",
+          "ms": 36.58,
+          "rank": null,
+          "selected": [
+            "rb-pool.md#triage"
+          ],
+          "top": "rb-pool.md#triage",
+          "cosine": 0.63824,
+          "decision": "extractive"
+        },
+        {
+          "question": "ENOSPC even though df reports gigabytes available",
+          "kind": "code",
+          "source": "linux-disk.md#diagnosis",
+          "ms": 37.61,
+          "rank": 4,
+          "selected": [
+            "rb-storage.md#triage"
+          ],
+          "top": "rb-storage.md#triage",
+          "cosine": 0.70888,
+          "decision": "extractive"
+        },
+        {
+          "question": "FATAL 53300 opening new database sessions",
+          "kind": "code",
+          "source": "pg-connections.md#diagnosis",
+          "ms": 34.55,
+          "rank": 1,
+          "selected": [
+            "pg-connections.md#diagnosis"
+          ],
+          "top": "pg-connections.md#diagnosis",
+          "cosine": 0.61224,
+          "decision": "extractive"
+        },
+        {
+          "question": "HTTP 429 and Retry-After after workers scaled",
+          "kind": "code",
+          "source": "api-429.md#diagnosis",
+          "ms": 35.85,
+          "rank": 4,
+          "selected": [
+            "api-429.md#diagnosis",
+            "api-429.md#resolution"
+          ],
+          "top": "api-429.md#resolution",
+          "cosine": 0.7694,
+          "decision": "extractive"
+        },
+        {
+          "question": "ErrImagePull then ImagePullBackOff on new nodes",
+          "kind": "code",
+          "source": "k8s-image.md#diagnosis",
+          "ms": 36.84,
+          "rank": null,
+          "selected": [
+            "k8s-image.md#symptoms",
+            "k8s-image.md#escalation"
+          ],
+          "top": "k8s-image.md#symptoms",
+          "cosine": 0.7096,
+          "decision": "extractive"
+        },
+        {
+          "question": "nginx shows 502 Bad Gateway after rolling release",
+          "kind": "code",
+          "source": "net-502.md#diagnosis",
+          "ms": 36.71,
+          "rank": 2,
+          "selected": [
+            "net-504.md#diagnosis"
+          ],
+          "top": "net-504.md#diagnosis",
+          "cosine": 0.73615,
+          "decision": "extractive"
+        },
+        {
+          "question": "Container keeps dying after deploy. Should I increase memory?",
+          "kind": "ambiguous",
+          "source": "docker-restarts.md#diagnosis",
+          "ms": 39.04,
+          "rank": 2,
+          "selected": [
+            "docker-restarts.md#diagnosis",
+            "docker-restarts.md#symptoms"
+          ],
+          "top": "docker-restarts.md#symptoms",
+          "cosine": 0.75507,
+          "decision": "extractive"
+        },
+        {
+          "question": "The process is alive but no pod is ready to serve",
+          "kind": "ambiguous",
+          "source": "k8s-probe.md#diagnosis",
+          "ms": 37.54,
+          "rank": 3,
+          "selected": [
+            "k8s-probe.md#diagnosis",
+            "k8s-probe.md#symptoms"
+          ],
+          "top": "k8s-probe.md#symptoms",
+          "cosine": 0.76244,
+          "decision": "extractive"
+        },
+        {
+          "question": "The port rejects me instantly. Is the service listening?",
+          "kind": "ambiguous",
+          "source": "tcp.md#diagnosis",
+          "ms": 37.91,
+          "rank": 2,
+          "selected": [
+            "rb-socket.md#triage"
+          ],
+          "top": "rb-socket.md#triage",
+          "cosine": 0.70517,
+          "decision": "extractive"
+        },
+        {
+          "question": "A TCP client waits for ages before giving up",
+          "kind": "ambiguous",
+          "source": "net-timeout.md#diagnosis",
+          "ms": 39.49,
+          "rank": 2,
+          "selected": [
+            "net-timeout.md#diagnosis",
+            "net-timeout.md#symptoms"
+          ],
+          "top": "net-timeout.md#symptoms",
+          "cosine": 0.773,
+          "decision": "extractive"
+        },
+        {
+          "question": "Our host has high load but processors look idle",
+          "kind": "ambiguous",
+          "source": "linux-load.md#diagnosis",
+          "ms": 36.05,
+          "rank": 3,
+          "selected": [
+            "linux-load.md#diagnosis",
+            "linux-load.md#symptoms"
+          ],
+          "top": "linux-load.md#symptoms",
+          "cosine": 0.75418,
+          "decision": "extractive"
+        },
+        {
+          "question": "One database write hangs while readers are fine",
+          "kind": "ambiguous",
+          "source": "pg-locks.md#diagnosis",
+          "ms": 37.56,
+          "rank": null,
+          "selected": [
+            "pg-locks.md#symptoms"
+          ],
+          "top": "pg-locks.md#symptoms",
+          "cosine": 0.71259,
+          "decision": "extractive"
+        },
+        {
+          "question": "Only the numeric address works on my laptop",
+          "kind": "paraphrase",
+          "source": "dns.md#diagnosis",
+          "ms": 43.02,
+          "rank": 3,
+          "selected": [
+            "dns.md#diagnosis",
+            "dns.md#escalation"
+          ],
+          "top": "dns.md#escalation",
+          "cosine": 0.62071,
+          "decision": "extractive"
+        },
+        {
+          "question": "My web container cannot talk to its neighboring db via localhost",
+          "kind": "paraphrase",
+          "source": "docker-network.md#diagnosis",
+          "ms": 60.96,
+          "rank": 3,
+          "selected": [
+            "docker-network.md#diagnosis",
+            "docker-network.md#symptoms"
+          ],
+          "top": "docker-network.md#symptoms",
+          "cosine": 0.74616,
+          "decision": "extractive"
+        },
+        {
+          "question": "The assistant repeats retired advice after I edited the article",
+          "kind": "paraphrase",
+          "source": "rag-stale.md#diagnosis",
+          "ms": 43.42,
+          "rank": 3,
+          "selected": [
+            "rag-stale.md#diagnosis",
+            "rag-stale.md#symptoms"
+          ],
+          "top": "rag-stale.md#symptoms",
+          "cosine": 0.68771,
+          "decision": "extractive"
+        },
+        {
+          "question": "Page works but container health check keeps failing",
+          "kind": "paraphrase",
+          "source": "docker-health.md#diagnosis",
+          "ms": 45.96,
+          "rank": 1,
+          "selected": [
+            "docker-health.md#diagnosis",
+            "docker-health.md#symptoms"
+          ],
+          "top": "docker-health.md#diagnosis",
+          "cosine": 0.7616,
+          "decision": "extractive"
+        },
+        {
+          "question": "Yesterday's data shows up on read endpoints after a successful update",
+          "kind": "paraphrase",
+          "source": "pg-replica.md#diagnosis",
+          "ms": 40.39,
+          "rank": 2,
+          "selected": [
+            "pg-replica.md#diagnosis",
+            "pg-replica.md#symptoms"
+          ],
+          "top": "pg-replica.md#symptoms",
+          "cosine": 0.70814,
+          "decision": "extractive"
+        },
+        {
+          "question": "A customer got two orders after one checkout timed out",
+          "kind": "paraphrase",
+          "source": "api-duplicate.md#diagnosis",
+          "ms": 37.74,
+          "rank": 4,
+          "selected": [
+            "rb-deadline.md#triage"
+          ],
+          "top": "rb-deadline.md#triage",
+          "cosine": 0.60443,
+          "decision": "extractive"
+        },
+        {
+          "question": "Kubernetes service DNS works yet the endpoint list is empty",
+          "kind": "paraphrase",
+          "source": "k8s-service.md#diagnosis",
+          "ms": 43.03,
+          "rank": 2,
+          "selected": [
+            "k8s-service.md#diagnosis",
+            "k8s-service.md#symptoms"
+          ],
+          "top": "k8s-service.md#symptoms",
+          "cosine": 0.7606,
+          "decision": "extractive"
+        },
+        {
+          "question": "Readiness is green but semantic queries find no passages",
+          "kind": "paraphrase",
+          "source": "rag-empty.md#diagnosis",
+          "ms": 36.14,
+          "rank": 1,
+          "selected": [
+            "rag-empty.md#diagnosis",
+            "rag-empty.md#escalation"
+          ],
+          "top": "rag-empty.md#diagnosis",
+          "cosine": 0.68137,
+          "decision": "extractive"
+        },
+        {
+          "question": "My shell script works interactively but misses its scheduled run",
+          "kind": "paraphrase",
+          "source": "linux-cron.md#diagnosis",
+          "ms": 39.17,
+          "rank": 2,
+          "selected": [
+            "linux-cron.md#diagnosis",
+            "linux-cron.md#symptoms"
+          ],
+          "top": "linux-cron.md#symptoms",
+          "cosine": 0.74471,
+          "decision": "extractive"
+        },
+        {
+          "question": "A new domain fails HTTPS verification with the wrong hostname",
+          "kind": "paraphrase",
+          "source": "net-tls.md#diagnosis",
+          "ms": 39.03,
+          "rank": 3,
+          "selected": [
+            "net-tls.md#diagnosis",
+            "net-tls.md#resolution"
+          ],
+          "top": "net-tls.md#resolution",
+          "cosine": 0.7951,
+          "decision": "extractive"
+        },
+        {
+          "question": "ProgressDeadlineExceeded on a deployment with old and new replicas",
+          "kind": "code",
+          "source": "k8s-rollout.md#diagnosis",
+          "ms": 39.12,
+          "rank": 3,
+          "selected": [
+            "k8s-rollout.md#diagnosis",
+            "k8s-rollout.md#symptoms"
+          ],
+          "top": "k8s-rollout.md#symptoms",
+          "cosine": 0.81397,
+          "decision": "extractive"
+        },
+        {
+          "question": "Who signs off our production rollbacks?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 35.38,
+          "rank": null,
+          "selected": [
+            "rb-auth.md#triage"
+          ],
+          "top": "rb-auth.md#triage",
+          "cosine": 0.62974,
+          "decision": "extractive"
+        },
+        {
+          "question": "What is the price of our platinum plan?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 33.01,
+          "rank": null,
+          "selected": [],
+          "top": "k8s-pending.md#escalation",
+          "cosine": 0.53307,
+          "decision": "clarify"
+        },
+        {
+          "question": "What is the payroll date for our engineers?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 33.01,
+          "rank": null,
+          "selected": [],
+          "top": "rb-deadline.md#triage",
+          "cosine": 0.57925,
+          "decision": "clarify"
+        },
+        {
+          "question": "Which director owns the network operations budget?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 35.14,
+          "rank": null,
+          "selected": [],
+          "top": "rb-access.md#triage",
+          "cosine": 0.53962,
+          "decision": "clarify"
+        },
+        {
+          "question": "How many vacation days do I have left?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 36.33,
+          "rank": null,
+          "selected": [],
+          "top": "pg-connections.md#resolution",
+          "cosine": 0.54792,
+          "decision": "clarify"
+        },
+        {
+          "question": "What is our contractual response time for account Cedar?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 40.77,
+          "rank": null,
+          "selected": [
+            "rb-deadline.md#triage"
+          ],
+          "top": "rb-deadline.md#triage",
+          "cosine": 0.64798,
+          "decision": "extractive"
+        }
+      ]
+    },
+    "rerank": {
+      "summary": {
+        "found": 21,
+        "cited": 14,
+        "positive": 24,
+        "abstained": 4,
+        "negative": 6,
+        "mrr5": 0.335,
+        "median_ms": 569.38,
+        "p95_ms": 761.11
+      },
+      "cases": [
+        {
+          "question": "SQLSTATE 42P01 on startup, table exists in psql",
+          "kind": "code",
+          "source": "pg-schema.md#diagnosis",
+          "ms": 624.56,
+          "rank": 3,
+          "selected": [
+            "pg-schema.md#diagnosis",
+            "pg-schema.md#symptoms"
+          ],
+          "top": "pg-schema.md#symptoms",
+          "cosine": 0.77942,
+          "decision": "extractive"
+        },
+        {
+          "question": "EMFILE after thousands of connections",
+          "kind": "code",
+          "source": "linux-files.md#diagnosis",
+          "ms": 553.72,
+          "rank": null,
+          "selected": [
+            "linux-files.md#symptoms",
+            "linux-files.md#resolution"
+          ],
+          "top": "linux-files.md#symptoms",
+          "cosine": 0.71508,
+          "decision": "extractive"
+        },
+        {
+          "question": "ENOSPC even though df reports gigabytes available",
+          "kind": "code",
+          "source": "linux-disk.md#diagnosis",
+          "ms": 602.67,
+          "rank": 5,
+          "selected": [
+            "rb-storage.md#triage"
+          ],
+          "top": "rb-storage.md#triage",
+          "cosine": 0.70888,
+          "decision": "extractive"
+        },
+        {
+          "question": "FATAL 53300 opening new database sessions",
+          "kind": "code",
+          "source": "pg-connections.md#diagnosis",
+          "ms": 551.45,
+          "rank": 4,
+          "selected": [
+            "rb-pool.md#triage"
+          ],
+          "top": "rb-pool.md#triage",
+          "cosine": 0.60818,
+          "decision": "extractive"
+        },
+        {
+          "question": "HTTP 429 and Retry-After after workers scaled",
+          "kind": "code",
+          "source": "api-429.md#diagnosis",
+          "ms": 813.15,
+          "rank": 3,
+          "selected": [
+            "rb-quota.md#triage"
+          ],
+          "top": "rb-quota.md#triage",
+          "cosine": 0.75576,
+          "decision": "extractive"
+        },
+        {
+          "question": "ErrImagePull then ImagePullBackOff on new nodes",
+          "kind": "code",
+          "source": "k8s-image.md#diagnosis",
+          "ms": 742.51,
+          "rank": 5,
+          "selected": [
+            "rb-registry.md#triage"
+          ],
+          "top": "rb-registry.md#triage",
+          "cosine": 0.68694,
+          "decision": "extractive"
+        },
+        {
+          "question": "nginx shows 502 Bad Gateway after rolling release",
+          "kind": "code",
+          "source": "net-502.md#diagnosis",
+          "ms": 638.39,
+          "rank": 2,
+          "selected": [
+            "net-502.md#diagnosis",
+            "net-502.md#symptoms"
+          ],
+          "top": "net-502.md#symptoms",
+          "cosine": 0.71983,
+          "decision": "extractive"
+        },
+        {
+          "question": "Container keeps dying after deploy. Should I increase memory?",
+          "kind": "ambiguous",
+          "source": "docker-restarts.md#diagnosis",
+          "ms": 654.88,
+          "rank": 4,
+          "selected": [
+            "docker-restarts.md#diagnosis",
+            "docker-restarts.md#resolution"
+          ],
+          "top": "docker-restarts.md#resolution",
+          "cosine": 0.7456,
+          "decision": "extractive"
+        },
+        {
+          "question": "The process is alive but no pod is ready to serve",
+          "kind": "ambiguous",
+          "source": "k8s-probe.md#diagnosis",
+          "ms": 564.4,
+          "rank": null,
+          "selected": [
+            "k8s-probe.md#symptoms",
+            "k8s-probe.md#resolution"
+          ],
+          "top": "k8s-probe.md#symptoms",
+          "cosine": 0.76244,
+          "decision": "extractive"
+        },
+        {
+          "question": "The port rejects me instantly. Is the service listening?",
+          "kind": "ambiguous",
+          "source": "tcp.md#diagnosis",
+          "ms": 539.51,
+          "rank": 2,
+          "selected": [
+            "rb-socket.md#triage"
+          ],
+          "top": "rb-socket.md#triage",
+          "cosine": 0.70517,
+          "decision": "extractive"
+        },
+        {
+          "question": "A TCP client waits for ages before giving up",
+          "kind": "ambiguous",
+          "source": "net-timeout.md#diagnosis",
+          "ms": 627.9,
+          "rank": 3,
+          "selected": [
+            "net-timeout.md#diagnosis",
+            "net-timeout.md#symptoms"
+          ],
+          "top": "net-timeout.md#symptoms",
+          "cosine": 0.773,
+          "decision": "extractive"
+        },
+        {
+          "question": "Our host has high load but processors look idle",
+          "kind": "ambiguous",
+          "source": "linux-load.md#diagnosis",
+          "ms": 574.17,
+          "rank": 4,
+          "selected": [
+            "linux-load.md#diagnosis",
+            "linux-load.md#symptoms"
+          ],
+          "top": "linux-load.md#symptoms",
+          "cosine": 0.75418,
+          "decision": "extractive"
+        },
+        {
+          "question": "One database write hangs while readers are fine",
+          "kind": "ambiguous",
+          "source": "pg-locks.md#diagnosis",
+          "ms": 761.11,
+          "rank": null,
+          "selected": [
+            "pg-locks.md#symptoms"
+          ],
+          "top": "pg-locks.md#symptoms",
+          "cosine": 0.71259,
+          "decision": "extractive"
+        },
+        {
+          "question": "Only the numeric address works on my laptop",
+          "kind": "paraphrase",
+          "source": "dns.md#diagnosis",
+          "ms": 518.76,
+          "rank": 1,
+          "selected": [],
+          "top": "dns.md#diagnosis",
+          "cosine": 0.58212,
+          "decision": "clarify"
+        },
+        {
+          "question": "My web container cannot talk to its neighboring db via localhost",
+          "kind": "paraphrase",
+          "source": "docker-network.md#diagnosis",
+          "ms": 483.93,
+          "rank": 2,
+          "selected": [
+            "docker-network.md#diagnosis",
+            "docker-network.md#symptoms"
+          ],
+          "top": "docker-network.md#symptoms",
+          "cosine": 0.74616,
+          "decision": "extractive"
+        },
+        {
+          "question": "The assistant repeats retired advice after I edited the article",
+          "kind": "paraphrase",
+          "source": "rag-stale.md#diagnosis",
+          "ms": 525.01,
+          "rank": 3,
+          "selected": [
+            "rb-stale.md#triage"
+          ],
+          "top": "rb-stale.md#triage",
+          "cosine": 0.63205,
+          "decision": "extractive"
+        },
+        {
+          "question": "Page works but container health check keeps failing",
+          "kind": "paraphrase",
+          "source": "docker-health.md#diagnosis",
+          "ms": 566.57,
+          "rank": 1,
+          "selected": [
+            "docker-health.md#diagnosis",
+            "docker-health.md#symptoms"
+          ],
+          "top": "docker-health.md#diagnosis",
+          "cosine": 0.7616,
+          "decision": "extractive"
+        },
+        {
+          "question": "Yesterday's data shows up on read endpoints after a successful update",
+          "kind": "paraphrase",
+          "source": "pg-replica.md#diagnosis",
+          "ms": 592.94,
+          "rank": 5,
+          "selected": [
+            "pg-replica.md#diagnosis",
+            "pg-replica.md#symptoms"
+          ],
+          "top": "pg-replica.md#symptoms",
+          "cosine": 0.70814,
+          "decision": "extractive"
+        },
+        {
+          "question": "A customer got two orders after one checkout timed out",
+          "kind": "paraphrase",
+          "source": "api-duplicate.md#diagnosis",
+          "ms": 640.52,
+          "rank": 5,
+          "selected": [
+            "api-duplicate.md#diagnosis",
+            "api-duplicate.md#symptoms"
+          ],
+          "top": "api-duplicate.md#symptoms",
+          "cosine": 0.71931,
+          "decision": "extractive"
+        },
+        {
+          "question": "Kubernetes service DNS works yet the endpoint list is empty",
+          "kind": "paraphrase",
+          "source": "k8s-service.md#diagnosis",
+          "ms": 450.61,
+          "rank": 4,
+          "selected": [
+            "k8s-service.md#diagnosis",
+            "k8s-service.md#escalation"
+          ],
+          "top": "k8s-service.md#escalation",
+          "cosine": 0.74554,
+          "decision": "extractive"
+        },
+        {
+          "question": "Readiness is green but semantic queries find no passages",
+          "kind": "paraphrase",
+          "source": "rag-empty.md#diagnosis",
+          "ms": 515.07,
+          "rank": 2,
+          "selected": [
+            "rag-empty.md#diagnosis",
+            "rag-empty.md#escalation"
+          ],
+          "top": "rag-empty.md#escalation",
+          "cosine": 0.65282,
+          "decision": "extractive"
+        },
+        {
+          "question": "My shell script works interactively but misses its scheduled run",
+          "kind": "paraphrase",
+          "source": "linux-cron.md#diagnosis",
+          "ms": 391.94,
+          "rank": 3,
+          "selected": [
+            "linux-cron.md#diagnosis",
+            "linux-cron.md#symptoms"
+          ],
+          "top": "linux-cron.md#symptoms",
+          "cosine": 0.74471,
+          "decision": "extractive"
+        },
+        {
+          "question": "A new domain fails HTTPS verification with the wrong hostname",
+          "kind": "paraphrase",
+          "source": "net-tls.md#diagnosis",
+          "ms": 428.06,
+          "rank": 3,
+          "selected": [
+            "net-tls.md#diagnosis",
+            "net-tls.md#symptoms"
+          ],
+          "top": "net-tls.md#symptoms",
+          "cosine": 0.78271,
+          "decision": "extractive"
+        },
+        {
+          "question": "ProgressDeadlineExceeded on a deployment with old and new replicas",
+          "kind": "code",
+          "source": "k8s-rollout.md#diagnosis",
+          "ms": 375.4,
+          "rank": 4,
+          "selected": [
+            "k8s-rollout.md#diagnosis",
+            "k8s-rollout.md#symptoms"
+          ],
+          "top": "k8s-rollout.md#symptoms",
+          "cosine": 0.81397,
+          "decision": "extractive"
+        },
+        {
+          "question": "Who signs off our production rollbacks?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 580.51,
+          "rank": null,
+          "selected": [
+            "rb-auth.md#triage"
+          ],
+          "top": "rb-auth.md#triage",
+          "cosine": 0.62974,
+          "decision": "extractive"
+        },
+        {
+          "question": "What is the price of our platinum plan?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 580.26,
+          "rank": null,
+          "selected": [],
+          "top": "rb-locks.md#triage",
+          "cosine": 0.50186,
+          "decision": "clarify"
+        },
+        {
+          "question": "What is the payroll date for our engineers?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 564.9,
+          "rank": null,
+          "selected": [],
+          "top": "rb-deadline.md#triage",
+          "cosine": 0.57925,
+          "decision": "clarify"
+        },
+        {
+          "question": "Which director owns the network operations budget?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 565.0,
+          "rank": null,
+          "selected": [],
+          "top": "rb-provider.md#triage",
+          "cosine": 0.46832,
+          "decision": "clarify"
+        },
+        {
+          "question": "How many vacation days do I have left?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 572.18,
+          "rank": null,
+          "selected": [],
+          "top": "rb-deadline.md#triage",
+          "cosine": 0.53964,
+          "decision": "clarify"
+        },
+        {
+          "question": "What is our contractual response time for account Cedar?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 583.46,
+          "rank": null,
+          "selected": [
+            "rb-deadline.md#triage"
+          ],
+          "top": "rb-deadline.md#triage",
+          "cosine": 0.64798,
+          "decision": "extractive"
+        }
+      ]
+    },
+    "guided": {
+      "summary": {
+        "found": 23,
+        "cited": 19,
+        "positive": 24,
+        "abstained": 6,
+        "negative": 6,
+        "mrr5": 0.493,
+        "median_ms": 39.34,
+        "p95_ms": 46.25
+      },
+      "cases": [
+        {
+          "question": "SQLSTATE 42P01 on startup, table exists in psql",
+          "kind": "code",
+          "source": "pg-schema.md#diagnosis",
+          "ms": 46.95,
+          "rank": 2,
+          "selected": [
+            "pg-schema.md#diagnosis",
+            "pg-schema.md#symptoms"
+          ],
+          "top": "pg-schema.md#symptoms",
+          "cosine": 0.77942,
+          "decision": "extractive"
+        },
+        {
+          "question": "EMFILE after thousands of connections",
+          "kind": "code",
+          "source": "linux-files.md#diagnosis",
+          "ms": 35.13,
+          "rank": 2,
+          "selected": [
+            "linux-files.md#diagnosis",
+            "linux-files.md#symptoms"
+          ],
+          "top": "linux-files.md#symptoms",
+          "cosine": 0.71508,
+          "decision": "extractive"
+        },
+        {
+          "question": "ENOSPC even though df reports gigabytes available",
+          "kind": "code",
+          "source": "linux-disk.md#diagnosis",
+          "ms": 37.69,
+          "rank": 4,
+          "selected": [
+            "rb-storage.md#triage"
+          ],
+          "top": "rb-storage.md#triage",
+          "cosine": 0.70888,
+          "decision": "extractive"
+        },
+        {
+          "question": "FATAL 53300 opening new database sessions",
+          "kind": "code",
+          "source": "pg-connections.md#diagnosis",
+          "ms": 46.25,
+          "rank": 3,
+          "selected": [
+            "pg-auth.md#diagnosis",
+            "pg-auth.md#escalation"
+          ],
+          "top": "pg-auth.md#escalation",
+          "cosine": 0.63773,
+          "decision": "extractive"
+        },
+        {
+          "question": "HTTP 429 and Retry-After after workers scaled",
+          "kind": "code",
+          "source": "api-429.md#diagnosis",
+          "ms": 42.12,
+          "rank": 2,
+          "selected": [
+            "api-429.md#diagnosis",
+            "api-429.md#symptoms"
+          ],
+          "top": "api-429.md#symptoms",
+          "cosine": 0.80645,
+          "decision": "extractive"
+        },
+        {
+          "question": "ErrImagePull then ImagePullBackOff on new nodes",
+          "kind": "code",
+          "source": "k8s-image.md#diagnosis",
+          "ms": 40.84,
+          "rank": 2,
+          "selected": [
+            "k8s-image.md#diagnosis",
+            "k8s-image.md#escalation"
+          ],
+          "top": "k8s-image.md#escalation",
+          "cosine": 0.76843,
+          "decision": "extractive"
+        },
+        {
+          "question": "nginx shows 502 Bad Gateway after rolling release",
+          "kind": "code",
+          "source": "net-502.md#diagnosis",
+          "ms": 41.65,
+          "rank": 2,
+          "selected": [
+            "net-504.md#diagnosis"
+          ],
+          "top": "net-504.md#diagnosis",
+          "cosine": 0.73615,
+          "decision": "extractive"
+        },
+        {
+          "question": "Container keeps dying after deploy. Should I increase memory?",
+          "kind": "ambiguous",
+          "source": "docker-restarts.md#diagnosis",
+          "ms": 39.11,
+          "rank": 2,
+          "selected": [
+            "docker-restarts.md#diagnosis",
+            "docker-restarts.md#escalation"
+          ],
+          "top": "docker-restarts.md#escalation",
+          "cosine": 0.7724,
+          "decision": "extractive"
+        },
+        {
+          "question": "The process is alive but no pod is ready to serve",
+          "kind": "ambiguous",
+          "source": "k8s-probe.md#diagnosis",
+          "ms": 39.99,
+          "rank": 2,
+          "selected": [
+            "k8s-probe.md#diagnosis",
+            "k8s-probe.md#symptoms"
+          ],
+          "top": "k8s-probe.md#symptoms",
+          "cosine": 0.76244,
+          "decision": "extractive"
+        },
+        {
+          "question": "The port rejects me instantly. Is the service listening?",
+          "kind": "ambiguous",
+          "source": "tcp.md#diagnosis",
+          "ms": 39.9,
+          "rank": 2,
+          "selected": [
+            "tcp.md#diagnosis",
+            "tcp.md#escalation"
+          ],
+          "top": "tcp.md#escalation",
+          "cosine": 0.73793,
+          "decision": "extractive"
+        },
+        {
+          "question": "A TCP client waits for ages before giving up",
+          "kind": "ambiguous",
+          "source": "net-timeout.md#diagnosis",
+          "ms": 37.73,
+          "rank": 4,
+          "selected": [
+            "tcp.md#diagnosis",
+            "tcp.md#escalation"
+          ],
+          "top": "tcp.md#escalation",
+          "cosine": 0.77549,
+          "decision": "extractive"
+        },
+        {
+          "question": "Our host has high load but processors look idle",
+          "kind": "ambiguous",
+          "source": "linux-load.md#diagnosis",
+          "ms": 36.88,
+          "rank": 2,
+          "selected": [
+            "linux-load.md#diagnosis",
+            "linux-load.md#symptoms"
+          ],
+          "top": "linux-load.md#symptoms",
+          "cosine": 0.75418,
+          "decision": "extractive"
+        },
+        {
+          "question": "One database write hangs while readers are fine",
+          "kind": "ambiguous",
+          "source": "pg-locks.md#diagnosis",
+          "ms": 37.76,
+          "rank": null,
+          "selected": [
+            "pg-locks.md#symptoms"
+          ],
+          "top": "pg-locks.md#symptoms",
+          "cosine": 0.71259,
+          "decision": "extractive"
+        },
+        {
+          "question": "Only the numeric address works on my laptop",
+          "kind": "paraphrase",
+          "source": "dns.md#diagnosis",
+          "ms": 38.67,
+          "rank": 2,
+          "selected": [
+            "dns.md#diagnosis",
+            "dns.md#escalation"
+          ],
+          "top": "dns.md#escalation",
+          "cosine": 0.62071,
+          "decision": "extractive"
+        },
+        {
+          "question": "My web container cannot talk to its neighboring db via localhost",
+          "kind": "paraphrase",
+          "source": "docker-network.md#diagnosis",
+          "ms": 42.1,
+          "rank": 2,
+          "selected": [
+            "docker-network.md#diagnosis",
+            "docker-network.md#symptoms"
+          ],
+          "top": "docker-network.md#symptoms",
+          "cosine": 0.74616,
+          "decision": "extractive"
+        },
+        {
+          "question": "The assistant repeats retired advice after I edited the article",
+          "kind": "paraphrase",
+          "source": "rag-stale.md#diagnosis",
+          "ms": 34.99,
+          "rank": 2,
+          "selected": [
+            "rag-stale.md#diagnosis",
+            "rag-stale.md#symptoms"
+          ],
+          "top": "rag-stale.md#symptoms",
+          "cosine": 0.68771,
+          "decision": "extractive"
+        },
+        {
+          "question": "Page works but container health check keeps failing",
+          "kind": "paraphrase",
+          "source": "docker-health.md#diagnosis",
+          "ms": 42.33,
+          "rank": 1,
+          "selected": [
+            "docker-health.md#diagnosis",
+            "docker-health.md#symptoms"
+          ],
+          "top": "docker-health.md#diagnosis",
+          "cosine": 0.7616,
+          "decision": "extractive"
+        },
+        {
+          "question": "Yesterday's data shows up on read endpoints after a successful update",
+          "kind": "paraphrase",
+          "source": "pg-replica.md#diagnosis",
+          "ms": 40.92,
+          "rank": 2,
+          "selected": [
+            "pg-replica.md#diagnosis",
+            "pg-replica.md#symptoms"
+          ],
+          "top": "pg-replica.md#symptoms",
+          "cosine": 0.70814,
+          "decision": "extractive"
+        },
+        {
+          "question": "A customer got two orders after one checkout timed out",
+          "kind": "paraphrase",
+          "source": "api-duplicate.md#diagnosis",
+          "ms": 39.56,
+          "rank": 2,
+          "selected": [
+            "api-duplicate.md#diagnosis",
+            "api-duplicate.md#symptoms"
+          ],
+          "top": "api-duplicate.md#symptoms",
+          "cosine": 0.71931,
+          "decision": "extractive"
+        },
+        {
+          "question": "Kubernetes service DNS works yet the endpoint list is empty",
+          "kind": "paraphrase",
+          "source": "k8s-service.md#diagnosis",
+          "ms": 44.15,
+          "rank": 2,
+          "selected": [
+            "k8s-service.md#diagnosis",
+            "k8s-service.md#symptoms"
+          ],
+          "top": "k8s-service.md#symptoms",
+          "cosine": 0.7606,
+          "decision": "extractive"
+        },
+        {
+          "question": "Readiness is green but semantic queries find no passages",
+          "kind": "paraphrase",
+          "source": "rag-empty.md#diagnosis",
+          "ms": 38.16,
+          "rank": 1,
+          "selected": [
+            "rag-empty.md#diagnosis",
+            "rag-empty.md#escalation"
+          ],
+          "top": "rag-empty.md#diagnosis",
+          "cosine": 0.68137,
+          "decision": "extractive"
+        },
+        {
+          "question": "My shell script works interactively but misses its scheduled run",
+          "kind": "paraphrase",
+          "source": "linux-cron.md#diagnosis",
+          "ms": 39.72,
+          "rank": 2,
+          "selected": [
+            "linux-cron.md#diagnosis",
+            "linux-cron.md#symptoms"
+          ],
+          "top": "linux-cron.md#symptoms",
+          "cosine": 0.74471,
+          "decision": "extractive"
+        },
+        {
+          "question": "A new domain fails HTTPS verification with the wrong hostname",
+          "kind": "paraphrase",
+          "source": "net-tls.md#diagnosis",
+          "ms": 39.81,
+          "rank": 2,
+          "selected": [
+            "net-tls.md#diagnosis",
+            "net-tls.md#resolution"
+          ],
+          "top": "net-tls.md#resolution",
+          "cosine": 0.7951,
+          "decision": "extractive"
+        },
+        {
+          "question": "ProgressDeadlineExceeded on a deployment with old and new replicas",
+          "kind": "code",
+          "source": "k8s-rollout.md#diagnosis",
+          "ms": 41.46,
+          "rank": 2,
+          "selected": [
+            "k8s-rollout.md#diagnosis",
+            "k8s-rollout.md#symptoms"
+          ],
+          "top": "k8s-rollout.md#symptoms",
+          "cosine": 0.81397,
+          "decision": "extractive"
+        },
+        {
+          "question": "Who signs off our production rollbacks?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 34.79,
+          "rank": null,
+          "selected": [],
+          "top": "rb-deadline.md#triage",
+          "cosine": 0.65761,
+          "decision": "clarify"
+        },
+        {
+          "question": "What is the price of our platinum plan?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 34.03,
+          "rank": null,
+          "selected": [],
+          "top": "k8s-pending.md#escalation",
+          "cosine": 0.53307,
+          "decision": "clarify"
+        },
+        {
+          "question": "What is the payroll date for our engineers?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 37.06,
+          "rank": null,
+          "selected": [],
+          "top": "rb-deadline.md#triage",
+          "cosine": 0.57925,
+          "decision": "clarify"
+        },
+        {
+          "question": "Which director owns the network operations budget?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 37.81,
+          "rank": null,
+          "selected": [],
+          "top": "rb-access.md#triage",
+          "cosine": 0.53962,
+          "decision": "clarify"
+        },
+        {
+          "question": "How many vacation days do I have left?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 33.86,
+          "rank": null,
+          "selected": [],
+          "top": "pg-connections.md#resolution",
+          "cosine": 0.54792,
+          "decision": "clarify"
+        },
+        {
+          "question": "What is our contractual response time for account Cedar?",
+          "kind": "unsupported",
+          "source": null,
+          "ms": 36.92,
+          "rank": null,
+          "selected": [],
+          "top": "rb-deadline.md#triage",
+          "cosine": 0.64798,
+          "decision": "clarify"
+        }
+      ]
+    }
+  }
+}

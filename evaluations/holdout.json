@@ -1,0 +1,102 @@
+[
+  {
+    "question": "status=203/EXEC after changing the systemd unit",
+    "kind": "code",
+    "source": "linux-service.md#diagnosis"
+  },
+  {
+    "question": "HTTP 401 invalid_token starts after sixty minutes",
+    "kind": "code",
+    "source": "api-401.md#diagnosis"
+  },
+  {
+    "question": "HTTP 403 even though the user can list the resources",
+    "kind": "code",
+    "source": "api-403.md#diagnosis"
+  },
+  {
+    "question": "FastAPI gives 422 when posting a JSON body",
+    "kind": "code",
+    "source": "api-422.md#diagnosis"
+  },
+  {
+    "question": "HTTP 504 every sixty seconds on slow report exports",
+    "kind": "code",
+    "source": "net-504.md#diagnosis"
+  },
+  {
+    "question": "CrashLoopBackOff, need logs from the terminated instance",
+    "kind": "code",
+    "source": "k8s-crash.md#diagnosis"
+  },
+  {
+    "question": "We removed the log but disk usage stayed at 99 percent",
+    "kind": "ambiguous",
+    "source": "linux-deleted.md#diagnosis"
+  },
+  {
+    "question": "My database looks empty after the Compose folder was renamed",
+    "kind": "ambiguous",
+    "source": "docker-data.md#diagnosis"
+  },
+  {
+    "question": "There's plenty of CPU yet the scheduler leaves the pod waiting",
+    "kind": "ambiguous",
+    "source": "k8s-pending.md#diagnosis"
+  },
+  {
+    "question": "Low processor usage but lots of swap traffic and long pauses",
+    "kind": "ambiguous",
+    "source": "linux-memory.md#diagnosis"
+  },
+  {
+    "question": "The right article comes back with symptoms instead of diagnostic commands",
+    "kind": "ambiguous",
+    "source": "rag-relevance.md#diagnosis"
+  },
+  {
+    "question": "Some machines continue pointing at the old server after we changed DNS",
+    "kind": "paraphrase",
+    "source": "net-dns-cache.md#diagnosis"
+  },
+  {
+    "question": "Files in my image vanish when I attach a host folder",
+    "kind": "paraphrase",
+    "source": "docker-mount.md#diagnosis"
+  },
+  {
+    "question": "Only pods created before the ConfigMap edit use obsolete settings",
+    "kind": "paraphrase",
+    "source": "k8s-config.md#diagnosis"
+  },
+  {
+    "question": "The database password stopped working after editing the environment file",
+    "kind": "paraphrase",
+    "source": "pg-auth.md#diagnosis"
+  },
+  {
+    "question": "Opening a saved answer's citation after a document update gives 404",
+    "kind": "paraphrase",
+    "source": "rag-source.md#diagnosis"
+  },
+  {
+    "question": "Who is on call for the database team tonight?",
+    "kind": "unsupported",
+    "source": null
+  },
+  {
+    "question": "How many support seats did our customer purchase?",
+    "kind": "unsupported",
+    "source": null
+  },
+  {
+    "question": "What is the refund window for an annual subscription?",
+    "kind": "unsupported",
+    "source": null
+  },
+  {
+    "question": "Which manager can approve a Kubernetes production deployment?",
+    "kind": "unsupported",
+    "source": null
+  }
+]

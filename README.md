@@ -6,9 +6,17 @@ A Docker container restarts after a release. The last exit code is 137. Should y
 
 EnterpriseRAG turns Markdown runbooks into searchable evidence. You can inspect the five nearest passages independently of the answer, open each cited passage, and verify that updating a guide removes stale advice.
 
-**Step 3 of 6 · Support workspace** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector and 50 troubleshooting guides. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
+**Step 4 of 6 · Retrieval quality and ticket investigation** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector with 50 troubleshooting articles, 20 runbooks and 100 synthetic tickets. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
 
 [Quick start](#quick-start) · [Workspace](#support-workspace) · [API](#api) · [How-it-works](#how-it-works) · [Tests](#tests-and-evaluation) · [Regression case study](#retrieval-regressions) · [Operations](#operations)
+
+## Retrieval quality and ticket investigation
+
+[Read the experiment report](evaluations/REPORT.md) for the measured comparison, per-question misses and reproduction commands. The assistant now uses guided hybrid ranking. On 20 held-out questions it retrieved all 16 expected diagnosis sections, cited 15, and requested clarification on 3 of 4 unsupported cases. A question about deployment approval still returned technical guidance without authority to answer it.
+
+Open [Ticket investigation](http://127.0.0.1:3000/tickets) or choose **Investigate** beneath a chat answer to carry over its question, request ID and source labels. Try `SQLSTATE 53300`, compare the synthetic logs, and enter observed evidence, attempted fixes and outstanding questions. **Draft escalation** creates an editable local summary. It separates historical examples from actions taken on the current incident. Review and copy it manually. No external message is sent.
+
+The [ticket collection](data/support-tickets/synthetic.json) contains five synthetic variations for each of 20 incident families. A local BM25 keyword search matches symptoms and evidence against these examples separately from the indexed runbooks. The escalation form uses a template and does not persist a ticket or send it to a model.
 
 ## Quick start
 
@@ -38,7 +46,7 @@ uv run --locked uvicorn backend.main:app
 
 Empty volumes run both migrations automatically. The repeatable [workspace migration](infrastructure/migrations/002_workspace.sql) also upgrades an existing Step 2 volume without deleting the index. Restart the API after upgrading and leave it running.
 
-### 3. Index the runbooks
+### 3. Index the articles and runbooks
 
 In a second terminal at the project root, run the uploader.
 
@@ -46,7 +54,7 @@ In a second terminal at the project root, run the uploader.
 uv run --locked python -m backend.seed
 ```
 
-This calls POST /documents for each Markdown file. The bundled guides currently produce 200 passages. Run the command again to see `unchanged`. An empty database can be ready before the first upload.
+This calls POST /documents for each Markdown file. The bundled guides currently produce 220 passages across 70 documents. Run the command again to see `unchanged`. An empty database can be ready before the first upload.
 
 ### 4. Start the web application
 
@@ -91,7 +99,9 @@ Open the [evidence explorer](http://127.0.0.1:8000/demo) or [API documentation](
 | GET or DELETE /conversations/{id} | Thread UUID | Read or remove the thread |
 | PUT /feedback/{request_id} | `feedback` set to helpful, incorrect or null | Update the rating |
 | POST /documents | `source` and `markdown` | Stable document ID, revision and indexing status |
-| POST /search | `question` | Up to five passages ordered by cosine similarity |
+| POST /search | `question` and optional query parameter `strategy` | Up to five passages using guided, vector, hybrid or rerank |
+| POST /tickets/search | `symptoms` and optional `evidence` | Up to five similar synthetic incidents |
+| POST /escalations/draft | `symptoms` and optional `evidence`, `attempted`, `questions` | Editable handoff text |
 | POST /ask | `question` | Answer, status and linked evidence |
 | GET /sources/{chunk_id} | Passage ID | Plain text with path, revision, heading and body. Superseded IDs return 404 |
 | GET /health | None | API liveness |
@@ -126,8 +136,8 @@ flowchart LR
 
 1. **Ingest.** [The indexer](backend/rag.py) checks the SHA-256 content hash and model. It preserves heading paths and splits each section into windows of up to 500 cl100k_base tokens with 75 tokens of overlap, adjusted at UTF-8 boundaries.
 2. **Replace safely.** Embedding happens before the write transaction. A per-document lock and revision check protect concurrent updates. New chunks replace old ones atomically. Old revision metadata remains, while previous passage links expire.
-3. **Retrieve.** The query uses the same embedding model as its candidates. PostgreSQL computes exact cosine similarity. Search exposes the raw top five even for weak matches.
-4. **Answer.** A first-pass threshold of 0.60 locally or 0.35 with OpenAI gates the strongest result. The answer uses passages from the leading document within the top five. Local mode prioritizes Diagnosis and quotes up to two passages. OpenAI mode accepts only citation IDs from the supplied evidence. Unknown IDs fail closed with 502. Missing evidence leads to clarification.
+3. **Retrieve.** The query uses the same embedding model as its candidates. The default combines pgvector cosine ranking with PostgreSQL full-text search using reciprocal rank fusion. It preserves the top vector source and promotes its Diagnosis passage when available. Use `/search?strategy=vector` for the original ranking.
+4. **Answer.** The leading cosine cutoff is 0.60 locally, 0.67 for guided local runbooks named rb-*, or 0.35 with OpenAI. The answer uses passages from the leading document within the top five. Local mode prioritizes Diagnosis and quotes up to two passages. OpenAI mode accepts only citation IDs from the supplied evidence. Unknown IDs fail closed with 502. Missing evidence leads to clarification.
 
 ### Provider choices
 
@@ -150,9 +160,9 @@ LIVE_DB=1 uv run --locked python -m pytest -q
 uv run --locked python evaluations/check.py
 ```
 
-The first command skips two database cases. The second runs all 22 checks including failed-update rollback, duplicates, invalid citations and provider timeouts. [CI](.github/workflows/foundation.yml) uses a real pgvector database and mocked model calls. The last command requires a running API and indexed examples. In OpenAI mode it makes billable requests.
+The first command skips three database cases. The second runs all 27 checks including failed-update rollback, duplicates, invalid citations and provider timeouts. [CI](.github/workflows/foundation.yml) uses a real pgvector database and mocked model calls. The last command requires a running API and indexed examples. In OpenAI mode it makes billable requests.
 
-| Local smoke check | Observed on the 50 bundled guides |
+| Local smoke check | Observed on the 70-document corpus |
 | --- | --- |
 | Expected section in the top five | 50 of 50 answerable questions |
 | Clarification on unsupported questions | 2 of 2 |
@@ -169,7 +179,7 @@ npx playwright install chromium --only-shell
 npm test
 ```
 
-The [browser tests](frontend/tests/workspace.spec.ts) upload a synthetic runbook, inspect a citation, flag an answer, reload history, reindex and remove the document, and verify the archived excerpt. A second test checks mobile navigation and a rejected empty upload. CI builds the frontend and runs the backend suite. The browser and live ranking checks run separately against the local application.
+The [browser tests](frontend/tests/workspace.spec.ts) upload a synthetic runbook, inspect a citation, flag an answer, reload history, reindex and remove the document, and verify the archived excerpt. A second test checks mobile navigation and a rejected empty upload. A third exercises synthetic ticket lookup and draft editing. CI builds the frontend and runs the backend suite. The browser and live ranking checks run separately against the local application.
 
 Two integration failures are covered by regression tests. A hash-prefixed TXT log originally produced HTTP 422 because Markdown parsing consumed every line as a heading. Plain text now keeps literal lines and PDF extraction preserves page boundaries. A second SQL call in the readiness handler broke the single-query check. The updated probe resolves both schemas in one statement. See [workspace troubleshooting](docs/workspace.md) for reproduction steps.
 
@@ -184,14 +194,14 @@ Expanding from 10 to 50 runbooks exposed two failures even though the API and da
 
 ### Reproduce and investigate
 
-With the local provider, running API and bundled 50-guide index from Quick start, run these commands from the repository root.
+With the local provider, running API and bundled index from Quick start, run these commands from the repository root.
 
 ```sh
 uv run --locked python evaluations/check.py
 uv run --locked python -m evaluations.replay
 ```
 
-The [replay](evaluations/replay.py) verifies the two earlier article hashes, computes their local embeddings and compares rankings in a temporary PostgreSQL table. It leaves the active index unchanged. The 49-guide comparison isolates the timeout article's effect. It is a controlled experiment, distinct from the original ten-guide baseline. Scores may vary slightly across environments.
+The [replay](evaluations/replay.py) excludes the new rb- runbooks to isolate the historical 50-article baseline. It verifies the two earlier article hashes, computes their local embeddings and compares rankings in a temporary PostgreSQL table. It leaves the active index unchanged. The 49-guide comparison isolates the timeout article's effect. It is a controlled experiment, distinct from the original ten-guide baseline. Scores may vary slightly across environments.
 
 For future edits, save the evaluation output **before** uploading changes. Run `uv run --locked python -m backend.seed` and repeat the same questions. Review every `MISS` in the report. The script prints misses without failing the process.
 
@@ -222,7 +232,7 @@ See the [readiness runbook](docs/readiness.md) for database diagnosis. For model
 | 1 · Foundation | Separate API and database health | Simulate an outage and verify recovery |
 | 2 · Retrieval and answers | Connect source revisions to verifiable answers | Inspect ranked passages and replace stale advice |
 | 3 · Workspace | Manage uploads, history and feedback | Follow a reported answer to its source |
-| 4 · Quality | Compare hybrid retrieval and reranking | Measure held-out recall, faithfulness, cost and latency |
+| 4 · Quality | Compare hybrid retrieval and reranking | Measure held-out recall, citations, abstention, cost and latency |
 | 5 · Access and operations | Enforce permissions and add redacted tracing | Test revoked access and tenant isolation |
 | 6 · Deployment | Automate releases, recovery and rollback | Reproduce an incident and restore service |
 

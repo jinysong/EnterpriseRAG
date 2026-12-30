@@ -92,3 +92,24 @@ test("mobile navigation and an invalid upload", async ({ page }) => {
     375,
   );
 });
+test("ticket search and editable escalation keep historical and current fixes separate", async ({
+  page,
+}) => {
+  await page.goto(base);
+  await page.getByRole("link", { name: "Ticket investigation" }).click();
+  await page.getByText(/Try a database example/).click();
+  await page.getByText("Find similar tickets").click();
+  const match = page.locator("summary").first();
+  await expect(match).toContainText("Connection pool exhaustion");
+  await match.click();
+  await expect(page.getByText("Previous fix").first()).toBeVisible();
+  await page
+    .getByLabel("Attempted fixes")
+    .fill("Reduced concurrency in the test client");
+  await page.getByText("Draft escalation").click();
+  const draft = page.getByLabel("Escalation draft");
+  await expect(draft).toHaveValue(/Reduced concurrency in the test client/);
+  await expect(draft).toHaveValue(/SYN-/);
+  await draft.fill("Reviewed draft");
+  await expect(draft).toHaveValue("Reviewed draft");
+});

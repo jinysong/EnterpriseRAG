@@ -1,0 +1,152 @@
+[
+  {
+    "question": "SQLSTATE 42P01 on startup, table exists in psql",
+    "kind": "code",
+    "source": "pg-schema.md#diagnosis"
+  },
+  {
+    "question": "EMFILE after thousands of connections",
+    "kind": "code",
+    "source": "linux-files.md#diagnosis"
+  },
+  {
+    "question": "ENOSPC even though df reports gigabytes available",
+    "kind": "code",
+    "source": "linux-disk.md#diagnosis"
+  },
+  {
+    "question": "FATAL 53300 opening new database sessions",
+    "kind": "code",
+    "source": "pg-connections.md#diagnosis"
+  },
+  {
+    "question": "HTTP 429 and Retry-After after workers scaled",
+    "kind": "code",
+    "source": "api-429.md#diagnosis"
+  },
+  {
+    "question": "ErrImagePull then ImagePullBackOff on new nodes",
+    "kind": "code",
+    "source": "k8s-image.md#diagnosis"
+  },
+  {
+    "question": "nginx shows 502 Bad Gateway after rolling release",
+    "kind": "code",
+    "source": "net-502.md#diagnosis"
+  },
+  {
+    "question": "Container keeps dying after deploy. Should I increase memory?",
+    "kind": "ambiguous",
+    "source": "docker-restarts.md#diagnosis"
+  },
+  {
+    "question": "The process is alive but no pod is ready to serve",
+    "kind": "ambiguous",
+    "source": "k8s-probe.md#diagnosis"
+  },
+  {
+    "question": "The port rejects me instantly. Is the service listening?",
+    "kind": "ambiguous",
+    "source": "tcp.md#diagnosis"
+  },
+  {
+    "question": "A TCP client waits for ages before giving up",
+    "kind": "ambiguous",
+    "source": "net-timeout.md#diagnosis"
+  },
+  {
+    "question": "Our host has high load but processors look idle",
+    "kind": "ambiguous",
+    "source": "linux-load.md#diagnosis"
+  },
+  {
+    "question": "One database write hangs while readers are fine",
+    "kind": "ambiguous",
+    "source": "pg-locks.md#diagnosis"
+  },
+  {
+    "question": "Only the numeric address works on my laptop",
+    "kind": "paraphrase",
+    "source": "dns.md#diagnosis"
+  },
+  {
+    "question": "My web container cannot talk to its neighboring db via localhost",
+    "kind": "paraphrase",
+    "source": "docker-network.md#diagnosis"
+  },
+  {
+    "question": "The assistant repeats retired advice after I edited the article",
+    "kind": "paraphrase",
+    "source": "rag-stale.md#diagnosis"
+  },
+  {
+    "question": "Page works but container health check keeps failing",
+    "kind": "paraphrase",
+    "source": "docker-health.md#diagnosis"
+  },
+  {
+    "question": "Yesterday's data shows up on read endpoints after a successful update",
+    "kind": "paraphrase",
+    "source": "pg-replica.md#diagnosis"
+  },
+  {
+    "question": "A customer got two orders after one checkout timed out",
+    "kind": "paraphrase",
+    "source": "api-duplicate.md#diagnosis"
+  },
+  {
+    "question": "Kubernetes service DNS works yet the endpoint list is empty",
+    "kind": "paraphrase",
+    "source": "k8s-service.md#diagnosis"
+  },
+  {
+    "question": "Readiness is green but semantic queries find no passages",
+    "kind": "paraphrase",
+    "source": "rag-empty.md#diagnosis"
+  },
+  {
+    "question": "My shell script works interactively but misses its scheduled run",
+    "kind": "paraphrase",
+    "source": "linux-cron.md#diagnosis"
+  },
+  {
+    "question": "A new domain fails HTTPS verification with the wrong hostname",
+    "kind": "paraphrase",
+    "source": "net-tls.md#diagnosis"
+  },
+  {
+    "question": "ProgressDeadlineExceeded on a deployment with old and new replicas",
+    "kind": "code",
+    "source": "k8s-rollout.md#diagnosis"
+  },
+  {
+    "question": "Who signs off our production rollbacks?",
+    "kind": "unsupported",
+    "source": null
+  },
+  {
+    "question": "What is the price of our platinum plan?",
+    "kind": "unsupported",
+    "source": null
+  },
+  {
+    "question": "What is the payroll date for our engineers?",
+    "kind": "unsupported",
+    "source": null
+  },
+  {
+    "question": "Which director owns the network operations budget?",
+    "kind": "unsupported",
+    "source": null
+  },
+  {
+    "question": "How many vacation days do I have left?",
+    "kind": "unsupported",
+    "source": null
+  },
+  {
+    "question": "What is our contractual response time for account Cedar?",
+    "kind": "unsupported",
+    "source": null
+  }
+]
