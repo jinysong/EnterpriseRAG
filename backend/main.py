@@ -9,9 +9,9 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response, UploadFi
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from . import access, providers, rag
+from . import access, guardrails, providers, rag
 from .access import User
 from .incidents import router as incidents_router
 from .uploads import extract
@@ -78,6 +78,11 @@ class Query(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     question: str = Field(min_length=1, max_length=1500, pattern=r"^[^\x00]+$")
 
+    @field_validator("question")
+    @classmethod
+    def sanitize(cls, value):
+        return guardrails.intake(value)
+
 
 @app.exception_handler(providers.APIError)
 def provider_error(request, exc):
@@ -109,7 +114,7 @@ def source(chunk_id: int, user: User):
         ).fetchone()
     if not row:
         raise HTTPException(404, "Passage unavailable or superseded")
-    return f"{row[0]} · revision {row[1]}\n{row[2]}\n\n{row[3]}"
+    return guardrails.intake(f"{row[0]} · revision {row[1]}\n{row[2]}\n\n{row[3]}")
 
 
 def retrieve(request, question, model, user, strategy="guided"):
@@ -176,7 +181,7 @@ def library(user: User):
             {
                 "id": i,
                 "source": s,
-                "title": t,
+                "title": guardrails.redact(t),
                 "revision": r,
                 "indexed_at": ts,
                 "chunks": n,
@@ -261,7 +266,7 @@ def chat(query: ChatQuery, request: Request, user: User):
 def conversations(user: User):
     with connect() as db:
         return [
-            {"id": i, "title": t}
+            {"id": i, "title": guardrails.redact(t)}
             for i, t in db.execute(
                 """
             SELECT conversation_id,(array_agg(question ORDER BY created_at))[1]
@@ -293,6 +298,17 @@ def history(thread: UUID, user: User):
             )
         }
         for turn in turns:
+            turn["question"] = guardrails.redact(turn["question"])
+            turn["answer"] = guardrails.redact(turn["answer"])
+            clean = guardrails.safe_hits(turn["sources"])
+            if len(clean) != len(turn["sources"]) or guardrails.unsafe(turn["answer"]):
+                turn.update(
+                    answer="Evidence withheld for review.",
+                    sources=[],
+                    status="restricted",
+                )
+            else:
+                turn["sources"] = clean
             if any(hit.get("document_id") not in permitted for hit in turn["sources"]):
                 turn.update(
                     answer="Source access was revoked or the document was deleted.",

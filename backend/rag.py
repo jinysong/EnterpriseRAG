@@ -5,7 +5,7 @@ import tiktoken
 from fastapi import HTTPException
 from markdown_it import MarkdownIt
 
-from . import providers, ranking
+from . import guardrails, providers, ranking
 from .access import OPERATOR
 
 
@@ -101,6 +101,7 @@ def current(db, source, user):
 
 def ingest(connect, source, markdown, *, user=OPERATOR, expected=None):
     user.require("engineer")
+    markdown = guardrails.intake(markdown)
     model = providers.model_name()
     digest = hashlib.sha256(markdown.encode()).hexdigest()
     with connect() as db:
@@ -179,6 +180,7 @@ def ingest(connect, source, markdown, *, user=OPERATOR, expected=None):
 
 
 def search(connect, question, model, mode="guided", user=OPERATOR):
+    question = guardrails.intake(question)
     vector = providers.embed([question], model)[0]
     return ranking.rank(connect, question, model, vector, mode, user)
 
@@ -190,6 +192,11 @@ def answer(question, hits, model):
         "affected system, exact error or relevant policy document?",
         "sources": [],
     }
+    question = guardrails.intake(question)
+    missing = guardrails.missing_authority(question)
+    if missing:
+        return {**abstain, "reason": "missing_authority", "answer": missing}
+    hits = guardrails.safe_hits(hits)
     threshold = 0.60 if model == providers.LOCAL else 0.35
     # Broad triage templates produced false positives on unsupported policy questions.
     if model == providers.LOCAL and hits and hits[0].get("guided_runbook"):
@@ -207,11 +214,13 @@ def answer(question, hits, model):
     result = providers.generate(question, evidence)
     if not result or not result.citations or not result.answer.strip():
         return abstain
+    if guardrails.unsafe(result.answer):
+        return abstain
     allowed = {h["id"]: h for h in evidence}
     if any(i not in allowed for i in result.citations):
         raise HTTPException(502, "Invalid model citation")
     return {
         "status": "generated",
-        "answer": result.answer,
+        "answer": guardrails.redact(result.answer),
         "sources": [allowed[i] for i in dict.fromkeys(result.citations)],
     }

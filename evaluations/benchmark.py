@@ -18,7 +18,7 @@ def label(hit):
     return hit["source"] + "#" + hit["heading"].split(" > ")[-1].lower()
 
 
-def evaluate(split):
+def evaluate(split, modes=ranking.MODES):
     cases = json.loads((ROOT / f"{split}.json").read_text())
     with main.connect() as db:
         corpus = db.execute(
@@ -48,7 +48,7 @@ def evaluate(split):
         "provider_cost_usd": 0,
         "experiments": {},
     }
-    for mode in ranking.MODES:
+    for mode in modes:
         rag.search(main.connect, "warm up", providers.LOCAL, mode)
         rows = []
         for case in cases:

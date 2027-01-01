@@ -127,7 +127,10 @@ def replay():
                     for s, h, t, v in rows
                 ]
                 result = rag.answer(question, hits[:5], providers.LOCAL)
-                print(question, result["status"])
+                historical = (
+                    "extractive" if hits and hits[0]["score"] >= 0.60 else "clarify"
+                )
+                print(question, "Step 2", historical, "current", result["status"])
                 for rank, h in enumerate(hits, 1):
                     label = h["source"] + "#" + h["heading"].split(" > ")[-1].lower()
                     if rank <= (8 if question == TCP else 5):

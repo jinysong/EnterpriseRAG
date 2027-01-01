@@ -4,6 +4,7 @@ from functools import lru_cache
 
 from fastapi import HTTPException
 
+from . import guardrails
 from .access import OPERATOR
 
 RERANKER = "Xenova/ms-marco-MiniLM-L-6-v2"
@@ -36,7 +37,7 @@ def rank(connect, question, model, vector, mode, user=OPERATOR):
         raise HTTPException(422, "Unknown retrieval strategy")
     base = """
         SELECT c.id,d.source_path,v.revision,c.heading,c.body,
-               1-(e.embedding <=> %s::vector) AS score,d.id AS document_id
+               1-(e.embedding <=> %s::vector) AS score,d.id AS document_id,v.content_hash
         FROM embeddings e JOIN chunks c ON c.id=e.chunk_id
         JOIN document_versions v ON v.id=c.version_id
         JOIN documents d ON d.id=v.document_id
@@ -44,18 +45,21 @@ def rank(connect, question, model, vector, mode, user=OPERATOR):
     """
 
     def hits(rows):
-        return [
-            {
-                "id": i,
-                "document_id": doc,
-                "source": s,
-                "revision": r,
-                "heading": h,
-                "text": t,
-                "score": score,
-            }
-            for i, s, r, h, t, score, doc in rows
-        ]
+        return guardrails.safe_hits(
+            [
+                {
+                    "id": i,
+                    "source_type": guardrails.classification(s, digest),
+                    "document_id": doc,
+                    "source": s,
+                    "revision": r,
+                    "heading": h,
+                    "text": t,
+                    "score": score,
+                }
+                for i, s, r, h, t, score, doc, digest in rows
+            ]
+        )
 
     with connect() as db:
         dense = hits(

@@ -6,13 +6,13 @@ A Docker container restarts after a release. The last exit code is 137. Should y
 
 EnterpriseRAG turns Markdown runbooks into searchable evidence. You can inspect the five nearest passages independently of the answer, open each cited passage, and verify that updating a guide removes stale advice.
 
-**Step 5A · Workspace access and private conversations** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector with 50 troubleshooting articles, 20 runbooks and 100 synthetic tickets. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
+**Steps 5A and 5B · Workspace access and AI guardrails** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector with 50 troubleshooting articles, 20 runbooks and 100 synthetic tickets. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
 
 [Quick start](#quick-start) · [Workspace](#support-workspace) · [API](#api) · [How-it-works](#how-it-works) · [Tests](#tests-and-evaluation) · [Regression case study](#retrieval-regressions) · [Operations](#operations)
 
 ## Retrieval quality and ticket investigation
 
-[Read the experiment report](evaluations/REPORT.md) for the measured comparison, per-question misses and reproduction commands. The assistant now uses guided hybrid ranking. On 20 held-out questions it retrieved all 16 expected diagnosis sections, cited 15, and requested clarification on 3 of 4 unsupported cases. A question about deployment approval still returned technical guidance without authority to answer it.
+[Read the experiment report](evaluations/REPORT.md) for the measured comparison, per-question misses and reproduction commands. The Step 4 baseline retrieved all 16 expected diagnosis sections and cited 15. It asked for clarification on three of four unsupported cases. Step 5B corrects the fourth case and preserves the original experiment for comparison.
 
 Open [Ticket investigation](http://127.0.0.1:3000/tickets) or choose **Investigate** beneath a chat answer to carry over its question, request ID and source labels. Try `SQLSTATE 53300`, compare the synthetic logs, and enter observed evidence, attempted fixes and outstanding questions. **Draft escalation** creates an editable local summary. It separates historical examples from actions taken on the current incident. Review and copy it manually. No external message is sent.
 
@@ -83,6 +83,29 @@ New documents default to viewer visibility. Set **Minimum role** in the library 
 
 Passwords use Argon2. Signed, HTTP-only, SameSite Strict session cookies expire in one hour. Sign-out or membership changes invalidate every session for that account. A restart clears sessions by default. Configure a shared random `RAG_JWT_SECRET` for multiple workers and `RAG_HTTPS=1` behind HTTPS. The `access_events` table records membership and permission changes with request IDs. Direct database tools are trusted local operator utilities.
 
+## Step 5B · When should the assistant answer?
+
+**Which manager can approve a Kubernetes production deployment?** Search finds a Kubernetes Service resolution with cosine similarity 0.74669. The passage explains service behavior. It cannot establish delegated authority. The answer now asks the user to consult the current change-approval policy and returns no citations. Search still shows the match for diagnosis.
+
+1. [Screen the input](backend/guardrails.py). Mask common email addresses, bearer tokens and named credentials before embedding new text or saving a chat. Reject recognized instruction overrides with HTTP 422. The escalation template also masks matching fields.
+2. [Inspect the source](backend/ranking.py). Match the filename and content hash against bundled articles and runbooks. Label everything else as an unverified upload. Filter suspicious passages and mask matching values before handing evidence to the answer pipeline.
+3. [Decide whether to answer](backend/rag.py). No source in this demo is approved for organizational authority. Recognized approval, contract and internal policy questions return `clarify` with `reason=missing_authority` even at high similarity. Technical questions retain the existing score thresholds. Generated answers still require valid passage IDs.
+
+These English-language rules can miss indirect instructions and unfamiliar credentials or block innocent text. The first detector rejected “Narrow only the relevant ignore rule” in the [Docker build guide](data/articles/docker-build.md). The corrected matcher allows that sentence. [Tests](backend/tests/test_guardrails.py) check every bundled document and a technical rollout question alongside blocked examples. Keep secrets out of uploads. Existing database text and backups are not rewritten.
+
+### Replay the change
+
+Run `uv run --locked python -m evaluations.guardrails` against the clean local 70-document index. The [comparison](evaluations/guardrails.py) verifies the corpus hash and labels against the saved development and holdout experiments. It fails on newly lost expected matches or citations and unsupported questions answered as facts.
+
+| Local guided replay | Expected section in top five | Expected section cited | Correct clarifications |
+| --- | ---: | ---: | ---: |
+| Article smoke set | 50/50 | 50/50 | 2/2 |
+| Development | 23/24 | 19/24 | 6/6 |
+| Step 4 holdout baseline | 16/16 | 15/16 | 3/4 |
+| Step 5B holdout replay | 16/16 | 15/16 | 4/4 |
+
+The HTTP 504 export question still cites the deadline runbook instead of the labeled gateway diagnosis. The expected section was retrieved. Investigate source selection separately. The approval example informed the fix, so this replay measures regression coverage. A fresh blind set is needed to estimate generalization.
+
 ## Support workspace
 
 1. **Upload a runbook.** Choose a Markdown file, UTF-8 text file or text-based PDF. Watch the indexing message and verify the filename, revision, passage count and model status. The API processes one upload synchronously. The first local embedding can take longer while weights download.
@@ -123,7 +146,7 @@ Open the [evidence explorer](http://127.0.0.1:8000/demo) or [API documentation](
 | GET /health | None | API liveness |
 | GET /ready | None | Database connectivity and schema readiness |
 
-Sign in in the browser before using the explorer on the same hostname. For scripts, use the in-memory cookie client below from the repository root. It prompts for credentials. The upload requires engineer or admin access.
+Sign in through the browser before using the explorer on the same hostname. For scripts, use the in-memory cookie client below from the repository root. It prompts for credentials. The upload requires engineer or admin access.
 
 ```python
 from backend.client import session
@@ -197,7 +220,7 @@ cd ..
 uv run --locked python -m backend.browser_tests
 ```
 
-The [browser tests](frontend/tests/workspace.spec.ts) upload a synthetic runbook, inspect a citation, flag an answer, reload history, reindex and remove the document, and verify that deletion hides the saved answer. A second test checks mobile navigation and a rejected empty upload. A third exercises synthetic ticket lookup and draft editing. CI builds the frontend and runs the backend suite. The browser and live ranking checks run separately against the local application.
+The [browser tests](frontend/tests/workspace.spec.ts) upload a synthetic runbook, inspect a citation, flag an answer, reload history, reindex and remove the document, and verify that deletion hides the saved answer. A second test checks mobile navigation and a rejected empty upload. A third exercises synthetic ticket lookup and draft editing. A fourth verifies member registration and sign-out in a disposable workspace. CI builds the frontend and runs the backend suite. The browser and live ranking checks run separately against the local application.
 
 Two integration failures are covered by regression tests. A hash-prefixed TXT log originally produced HTTP 422 because Markdown parsing consumed every line as a heading. Plain text now keeps literal lines and PDF extraction preserves page boundaries. A second SQL call in the readiness handler broke the single-query check. The updated probe resolves both schemas in one statement. See [workspace troubleshooting](docs/workspace.md) for reproduction steps.
 
@@ -251,7 +274,9 @@ See the [readiness runbook](docs/readiness.md) for database diagnosis. For model
 | 2 · Retrieval and answers | Connect source revisions to verifiable answers | Inspect ranked passages and replace stale advice |
 | 3 · Workspace | Manage uploads, history and feedback | Follow a reported answer to its source |
 | 4 · Quality | Compare hybrid retrieval and reranking | Measure held-out recall, citations, abstention, cost and latency |
-| 5 · Access and operations | Enforce permissions and add redacted tracing | Test revoked access and tenant isolation |
+| 5A · Access | Enforce workspace, account and document boundaries | Test revoked access and tenant isolation |
+| 5B · Guardrails | Check evidence authority and mask sensitive values | Replay unsupported questions and benign lookalikes |
+| 5C–5E · Operations | Add tracing, monitoring and incident response | Trace failures by request ID and verify recovery |
 | 6 · Deployment | Automate releases, recovery and rollback | Reproduce an incident and restore service |
 
 Production monitoring, account recovery and rate limiting remain future work. Keep this version local.

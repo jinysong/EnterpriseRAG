@@ -54,6 +54,7 @@ def test_guided_retrieval_promotes_diagnosis_and_keeps_cosine():
             "example",
             0.95 - i / 100,
             1,
+            "example",
         )
         for i in range(9)
     ]

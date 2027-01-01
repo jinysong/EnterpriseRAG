@@ -40,6 +40,7 @@ type Doc = {
 type Index = { model: string; documents: Doc[] };
 type Thread = { id: string; title: string };
 type Hit = {
+  source_type?: string;
   id: number;
   source: string;
   heading: string;
@@ -646,6 +647,7 @@ export default function Workspace({ library = false }: { library?: boolean }) {
                       {t.sources.map((s) => (
                         <details key={s.id}>
                           <summary>
+                            {s.source_type && s.source_type + " · "}
                             {s.source} · v{s.revision} ·{" "}
                             {s.heading.split(" > ").pop()}
                           </summary>

@@ -131,3 +131,15 @@ test("ticket search and editable escalation keep historical and current fixes se
   await draft.fill("Reviewed draft");
   await expect(draft).toHaveValue("Reviewed draft");
 });
+test("administrator registers a viewer and signs out", async ({ page }) => {
+  await page.getByRole("button", { name: "Members", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const username = "viewer" + randomUUID().slice(0, 8);
+  await dialog.getByLabel("Username").fill(username);
+  await dialog.getByLabel("Password").fill(randomUUID());
+  await dialog.getByRole("button", { name: "Add member" }).click();
+  await expect(dialog.getByLabel("Role for " + username)).toHaveValue("viewer");
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+});
