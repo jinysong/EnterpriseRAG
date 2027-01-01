@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from markdown_it import MarkdownIt
 
 from . import guardrails, providers, ranking
+from . import observability as obs
 from .access import OPERATOR
 
 
@@ -122,7 +123,9 @@ def ingest(connect, source, markdown, *, user=OPERATOR, expected=None):
 
     title, parts = parse(markdown, source)
     inputs = [heading[:180] + "\n" + body for heading, body in parts]
-    vectors = providers.embed(inputs, model)
+    obs.mark(model=model, chunks=len(inputs))
+    with obs.stage("embedding"):
+        vectors = providers.embed(inputs, model)
     with connect() as db:
         # Serialize writers per article. Never hold a DB connection during inference.
         db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (source,))
@@ -181,10 +184,21 @@ def ingest(connect, source, markdown, *, user=OPERATOR, expected=None):
 
 def search(connect, question, model, mode="guided", user=OPERATOR):
     question = guardrails.intake(question)
-    vector = providers.embed([question], model)[0]
-    return ranking.rank(connect, question, model, vector, mode, user)
+    obs.mark(model=model, strategy=mode)
+    with obs.stage("embedding"):
+        vector = providers.embed([question], model)[0]
+    with obs.stage("retrieval"):
+        hits = ranking.rank(connect, question, model, vector, mode, user)
+    obs.mark(
+        candidates=[
+            {"chunk": h["id"], "score": round(h["score"], 5), "revision": h["revision"]}
+            for h in hits
+        ]
+    )
+    return hits
 
 
+@obs.timed("answer")
 def answer(question, hits, model):
     abstain = {
         "status": "clarify",
@@ -201,6 +215,7 @@ def answer(question, hits, model):
     # Broad triage templates produced false positives on unsupported policy questions.
     if model == providers.LOCAL and hits and hits[0].get("guided_runbook"):
         threshold = 0.67
+    obs.mark(threshold=threshold)
     if not hits or hits[0]["score"] < threshold:
         return abstain
     evidence = [h for h in hits if h["source"] == hits[0]["source"]]
@@ -211,7 +226,8 @@ def answer(question, hits, model):
         selected = evidence[:2]
         body = "\n\n".join(h["text"] for h in selected)
         return {"status": "extractive", "answer": body, "sources": selected}
-    result = providers.generate(question, evidence)
+    with obs.stage("generation"):
+        result = providers.generate(question, evidence)
     if not result or not result.citations or not result.answer.strip():
         return abstain
     if guardrails.unsafe(result.answer):

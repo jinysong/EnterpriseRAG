@@ -41,6 +41,7 @@ If using Colima on macOS, start the Docker runtime with `colima start --profile 
 docker compose up -d --wait
 docker compose exec -T db psql -v ON_ERROR_STOP=1 -U rag -d rag < infrastructure/migrations/002_workspace.sql
 docker compose exec -T db psql -v ON_ERROR_STOP=1 -U rag -d rag < infrastructure/migrations/003_access.sql
+docker compose exec -T db psql -v ON_ERROR_STOP=1 -U rag -d rag < infrastructure/migrations/004_traces.sql
 LIVE_DB=1 uv run --locked python -m pytest -q
 uv run --locked python -m backend.admin local admin  # first setup only
 uv run --locked uvicorn backend.main:app
@@ -105,6 +106,12 @@ Run `uv run --locked python -m evaluations.guardrails` against the clean local 7
 | Step 5B holdout replay | 16/16 | 15/16 | 4/4 |
 
 The HTTP 504 export question still cites the deadline runbook instead of the labeled gateway diagnosis. The expected section was retrieved. Investigate source selection separately. The approval example informed the fix, so this replay measures regression coverage. A fresh blind set is needed to estimate generalization.
+
+## Step 5C · Trace an answer
+
+Copy the request ID beneath a chat answer. While signed in, open `/api/operations/traces/REQUEST_ID` on the frontend host. Engineers can inspect their own requests. Administrators can investigate across their workspace. A viewer gets 403 and an out-of-scope ID returns 404.
+
+Compare the candidate chunk IDs, revisions and cosine scores with the selected citation IDs and the decision. Check the failed stage before changing a prompt. Stage times are milliseconds. The answer timer includes hosted generation. The total excludes the trace write and network transfer. [Trace collection](backend/observability.py) omits questions, filenames, snippets, headers and credential values. If the database is unavailable, look for the request ID in the API's structured warning log. Pre-authentication errors also stay out of workspace storage.
 
 ## Support workspace
 

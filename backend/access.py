@@ -150,7 +150,8 @@ def identify(request: Request):
         ).fetchone()
     if not row:
         raise HTTPException(401, "Sign in again")
-    return Actor(uid, *row)
+    request.state.actor = Actor(uid, *row)
+    return request.state.actor
 
 
 User = Annotated[Actor, Depends(identify)]

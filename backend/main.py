@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from time import perf_counter
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -10,14 +11,17 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from starlette.concurrency import run_in_threadpool
 
 from . import access, guardrails, providers, rag
+from . import observability as obs
 from .access import User
 from .incidents import router as incidents_router
 from .uploads import extract
 
 load_dotenv()
 app = FastAPI(title="EnterpriseRAG")
+app.include_router(obs.router)
 app.include_router(incidents_router, dependencies=[Depends(access.identify)])
 
 
@@ -47,7 +51,7 @@ def ready():
                     SELECT request_id, conversation_id, question, result, model,
                            created_at, feedback,owner_id FROM chat_turns LIMIT 0
                 )
-                SELECT (SELECT role FROM accounts LIMIT 1),d.min_role,d.source_path,d.index_text, v.revision, c.heading, vector_dims(e.embedding)
+                SELECT (SELECT detail FROM request_traces LIMIT 1),(SELECT role FROM accounts LIMIT 1),d.min_role,d.source_path,d.index_text, v.revision, c.heading, vector_dims(e.embedding)
                 FROM documents d
                 JOIN document_versions v ON v.document_id = d.id
                 JOIN chunks c ON c.version_id = v.id
@@ -92,6 +96,7 @@ def provider_error(request, exc):
 
 @app.exception_handler(psycopg.Error)
 def database_error(request, exc):
+    obs.mark(failure="database")
     return JSONResponse({"detail": "Database unavailable"}, status_code=503)
 
 
@@ -138,7 +143,7 @@ def search(
 def ask(query: Query, request: Request, user: User):
     model = providers.model_name()
     hits = retrieve(request, query.question, model, user)
-    return rag.answer(query.question, hits, model)
+    return obs.record_answer(rag.answer(query.question, hits, model))
 
 
 @app.get("/demo", response_class=FileResponse)
@@ -154,7 +159,23 @@ async def identify(request: Request, call_next):
         and request.headers.get("sec-fetch-site") == "cross-site"
     ):
         return JSONResponse({"detail": "Cross-site request denied"}, status_code=403)
-    response = await call_next(request)
+    data = {}
+    token = obs.current.set(data)
+    start = perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+    finally:
+        obs.current.reset(token)
+        await run_in_threadpool(
+            obs.save,
+            connect,
+            request,
+            status,
+            round((perf_counter() - start) * 1000, 2),
+            data,
+        )
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Request-ID"] = request.state.request_id
     return response
@@ -245,7 +266,7 @@ class Rating(BaseModel):
 def chat(query: ChatQuery, request: Request, user: User):
     model = providers.model_name()
     hits = retrieve(request, query.question, model, user)
-    result = rag.answer(query.question, hits, model)
+    result = obs.record_answer(rag.answer(query.question, hits, model))
     rid = request.state.request_id
     with connect() as db:
         db.execute(

@@ -81,6 +81,12 @@ def test_access_boundaries(monkeypatch):
         assert "example123" not in viewer.get("/conversations/" + thread).text
         url = turn["sources"][0]["url"]
         assert "amber" in viewer.get(url).text and other.get(url).status_code == 404
+        trace = "/operations/traces/" + turn["request_id"]
+        inspection = first.get(trace)
+        assert inspection.json()["detail"]["candidates"][0]["score"] == 1
+        assert "amber" not in inspection.text and "Orchid" not in inspection.text
+        assert viewer.get(trace).status_code == 403
+        assert engineer.get(trace).status_code == other.get(trace).status_code == 404
         history = "/conversations/" + thread
         assert first.get(history).json() == []
         assert (

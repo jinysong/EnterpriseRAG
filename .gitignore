@@ -22,3 +22,7 @@ frontend/playwright-report/
 *.tsbuildinfo
 
 /studyguid6.md
+
+/studyguid7.md
+.coverage
+.ruff_cache/
