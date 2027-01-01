@@ -21,6 +21,7 @@ type Summary = {
   recent: Row[];
 };
 type Trace = {
+  next_check: string;
   route: string;
   status: number;
   elapsed_ms: number;
@@ -203,6 +204,9 @@ export default function Operations() {
                       {d.citations?.includes(h.chunk) && <b> · Cited</b>}
                     </div>
                   ))}
+                  <p className="rounded-lg bg-[#eff5f0] p-3">
+                    <strong>Next check</strong> · {trace.next_check}
+                  </p>
                   <details>
                     <summary>Trace metadata</summary>
                     <pre className="overflow-auto">

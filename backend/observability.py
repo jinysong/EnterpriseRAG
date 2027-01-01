@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException
 from psycopg.types.json import Jsonb
 
 from .access import User
+from .triage import next_check
 
 router = APIRouter(prefix="/operations")
 current = ContextVar("trace", default=None)
@@ -100,13 +101,15 @@ def lookup(request_id: UUID, user: User):
         ).fetchone()
     if not row:
         raise HTTPException(404, "Trace unavailable")
-    return dict(
+    result = dict(
         zip(
             ("request_id", "created_at", "route", "status", "elapsed_ms", "detail"),
             row,
             strict=True,
         )
     )
+
+    return {**result, "next_check": next_check(result["status"], result["detail"])}
 
 
 def usage(kind, count):

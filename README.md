@@ -6,7 +6,7 @@ A Docker container restarts after a release. The last exit code is 137. Should y
 
 EnterpriseRAG turns Markdown runbooks into searchable evidence. You can inspect the five nearest passages independently of the answer, open each cited passage, and verify that updating a guide removes stale advice.
 
-**Step 5D · Request tracing and operations** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector with 50 troubleshooting articles, 20 runbooks and 100 synthetic tickets. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
+**Step 5E · Operations and incident investigation** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector with 50 troubleshooting articles, 20 runbooks and 100 synthetic tickets. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
 
 [Quick start](#quick-start) · [Workspace](#support-workspace) · [API](#api) · [How-it-works](#how-it-works) · [Tests](#tests-and-evaluation) · [Regression case study](#retrieval-regressions) · [Operations](#operations)
 
@@ -123,6 +123,10 @@ Open [Operations](http://127.0.0.1:3000/operations) as an engineer or administra
 - **Limits** apply per process over a rolling minute. Login allows 30 attempts per connecting host, shared behind the local proxy. Model operations allow 120 POSTs per account. Hosted calls use a 30-second network timeout and one retry for HTTP 429 with a numeric delay of at most two seconds or a half-second default. A persistent provider limit returns 503. A local quota returns 429 with Retry-After.
 
 The built-in dashboard uses PostgreSQL so existing workspace rules apply. Configure retention before long-running use. The 24-hour view does not delete data.
+
+## Step 5E · Investigate an incident
+
+The [eight incident reports](docs/incidents.md) include symptoms, scope, root cause, recovery and preventive checks. Run `LIVE_DB=1 uv run --locked python -m pytest -qs backend/tests/test_drills.py backend/tests/test_access.py` against the migrated local database. The tests isolate workspaces and remove their data afterward. The dashboard offers a suggested next check for each trace.
 
 ## Support workspace
 

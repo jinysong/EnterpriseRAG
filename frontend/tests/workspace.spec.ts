@@ -156,4 +156,5 @@ test("trace an unsupported approval request without disclosing the question", as
   await page.getByRole("button", { name: "Inspect", exact: true }).click();
   await expect(page.getByText(/HTTP 200.*missing_authority/)).toBeVisible();
   await expect(page.getByText(/violet Orchid release/)).toHaveCount(0);
+  await expect(page.getByText(/Consult the approved policy owner/)).toBeVisible();
 });
