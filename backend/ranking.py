@@ -4,6 +4,8 @@ from functools import lru_cache
 
 from fastapi import HTTPException
 
+from .access import OPERATOR
+
 RERANKER = "Xenova/ms-marco-MiniLM-L-6-v2"
 MODES = ("vector", "hybrid", "rerank", "guided")
 
@@ -29,35 +31,37 @@ def fuse(dense, lexical):
     ]
 
 
-def rank(connect, question, model, vector, mode):
+def rank(connect, question, model, vector, mode, user=OPERATOR):
     if mode not in MODES:
         raise HTTPException(422, "Unknown retrieval strategy")
     base = """
         SELECT c.id,d.source_path,v.revision,c.heading,c.body,
-               1-(e.embedding <=> %s::vector) AS score
+               1-(e.embedding <=> %s::vector) AS score,d.id AS document_id
         FROM embeddings e JOIN chunks c ON c.id=e.chunk_id
         JOIN document_versions v ON v.id=c.version_id
         JOIN documents d ON d.id=v.document_id
-        WHERE d.tenant='local' AND e.model=%s
+        WHERE d.tenant=%s AND d.min_role<=%s AND e.model=%s
     """
 
     def hits(rows):
         return [
             {
                 "id": i,
+                "document_id": doc,
                 "source": s,
                 "revision": r,
                 "heading": h,
                 "text": t,
                 "score": score,
             }
-            for i, s, r, h, t, score in rows
+            for i, s, r, h, t, score, doc in rows
         ]
 
     with connect() as db:
         dense = hits(
             db.execute(
-                base + " ORDER BY score DESC,c.id LIMIT 20", (str(vector), model)
+                base + " ORDER BY score DESC,c.id LIMIT 20",
+                (str(vector), user.tenant, user.level, model),
             )
         )
         if mode == "vector" or not dense:
@@ -76,7 +80,7 @@ def rank(connect, question, model, vector, mode):
             WHERE to_tsvector('english',heading||' '||body) @@ q
             ORDER BY ts_rank_cd(to_tsvector('english',heading||' '||body),q) DESC,id LIMIT 20
         """,
-                (question, str(vector), model),
+                (question, str(vector), user.tenant, user.level, model),
             )
         )
     pool = fuse(dense, lexical)

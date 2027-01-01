@@ -1,4 +1,5 @@
 "use client";
+import { Account, useIdentity, roles } from "./session";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
@@ -27,6 +28,7 @@ import {
   X,
 } from "lucide-react";
 type Doc = {
+  min_role: number;
   id: number;
   title: string;
   source: string;
@@ -97,6 +99,7 @@ async function api<T>(
   } catch {
     throw Error("Cannot connect to the workspace. Check the local services.");
   }
+  if (response.status === 401) location.reload();
   const body = await response.json().catch(() => null);
   if (!response.ok || !body) {
     const id = response.headers.get("x-request-id");
@@ -157,6 +160,8 @@ function Book() {
   );
 }
 export default function Workspace({ library = false }: { library?: boolean }) {
+  const user = useIdentity(),
+    write = user.role !== "viewer";
   const [index, setIndex] = useState<Index | null>(null),
     [threads, setThreads] = useState<Thread[]>([]),
     [id, setId] = useState(""),
@@ -331,6 +336,7 @@ export default function Workspace({ library = false }: { library?: boolean }) {
           </span>
           EnterpriseRAG
         </div>
+        <Account />
         <button
           className="primary justify-center"
           disabled={!!busy}
@@ -468,25 +474,29 @@ export default function Workspace({ library = false }: { library?: boolean }) {
                     searchable passages
                   </p>
                 </div>
-                <input
-                  hidden
-                  ref={file}
-                  type="file"
-                  accept=".pdf,.md,.txt"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) upload(f);
-                    e.target.value = "";
-                  }}
-                />
-                <button
-                  className="primary"
-                  disabled={!!busy || !index}
-                  onClick={() => file.current?.click()}
-                >
-                  <CloudUpload size={18} />
-                  Upload document
-                </button>
+                {write && (
+                  <>
+                    <input
+                      hidden
+                      ref={file}
+                      type="file"
+                      accept=".pdf,.md,.txt"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) upload(f);
+                        e.target.value = "";
+                      }}
+                    />
+                    <button
+                      className="primary"
+                      disabled={!!busy || !index}
+                      onClick={() => file.current?.click()}
+                    >
+                      <CloudUpload size={18} />
+                      Upload document
+                    </button>
+                  </>
+                )}{" "}
               </div>
               <p className="text-sm my-5">
                 Markdown, UTF-8 text or text-based PDF · Up to 5 MiB and 50,000
@@ -519,22 +529,50 @@ export default function Workspace({ library = false }: { library?: boolean }) {
                       </p>
                     </div>
                     <small>{d.active ? "Indexed" : "Other model"}</small>
-                    <button
-                      title={d.reindexable ? "Reindex" : "Re-upload first"}
-                      aria-label={"Reindex " + d.source}
-                      disabled={!!busy || !d.reindexable}
-                      onClick={() => change(d, false)}
-                    >
-                      <RefreshCw size={16} />
-                    </button>
-                    <button
-                      title="Delete"
-                      aria-label={"Delete " + d.source}
-                      disabled={!!busy}
-                      onClick={() => change(d, true)}
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    {user.role === "admin" && (
+                      <label className="text-xs">
+                        Minimum role
+                        <select
+                          className="permission"
+                          value={roles[d.min_role - 1]}
+                          onChange={(e) => {
+                            const role = e.target.value;
+                            void run("Saving access", async () => {
+                              await api(
+                                "documents/" + d.id + "/access",
+                                "PUT",
+                                { role },
+                              );
+                              await refresh();
+                            });
+                          }}
+                        >
+                          {roles.map((r) => (
+                            <option key={r}>{r}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {write && (
+                      <>
+                        <button
+                          title={d.reindexable ? "Reindex" : "Re-upload first"}
+                          aria-label={"Reindex " + d.source}
+                          disabled={!!busy || !d.reindexable}
+                          onClick={() => change(d, false)}
+                        >
+                          <RefreshCw size={16} />
+                        </button>
+                        <button
+                          title="Delete"
+                          aria-label={"Delete " + d.source}
+                          disabled={!!busy}
+                          onClick={() => change(d, true)}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </>
+                    )}
                   </article>
                 ))}
                 {!filtered.length && !busy && (
@@ -591,7 +629,9 @@ export default function Workspace({ library = false }: { library?: boolean }) {
                             ? "Source excerpts"
                             : t.status === "clarify"
                               ? "Needs context"
-                              : "Generated"}
+                              : t.status === "restricted"
+                                ? "Access restricted"
+                                : "Generated"}
                         </small>
                       </b>
                       {t.answer.split("```").map((part, i) =>

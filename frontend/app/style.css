@@ -312,3 +312,41 @@ pre {
     margin-top: 16px;
   }
 }
+.identity,
+.identity .newMember {
+  display: grid;
+  gap: 1rem;
+  position: static;
+  height: auto;
+  margin: 0;
+  background: white;
+  border: 0;
+  border-radius: 16px;
+  color: #19332f;
+}
+.identity {
+  width: min(90vw, 420px);
+  padding: 2rem;
+  box-shadow: 0 12px 44px #18382e12;
+}
+.identity .newMember {
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+.identity input,
+.identity select,
+select.permission {
+  display: block;
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.identity select,
+select.permission {
+  width: auto;
+}
+.identity [role="alert"] {
+  color: #952323;
+}

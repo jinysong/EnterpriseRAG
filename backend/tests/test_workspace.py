@@ -36,7 +36,7 @@ def pdf_bytes(text=None):
 
 
 def test_txt_hash_lines_and_pdf_page_numbers(monkeypatch):
-    def capture(connect, name, text):
+    def capture(connect, name, text, **kwargs):
         return rag.parse(text, name)[1]
 
     monkeypatch.setattr(rag, "ingest", capture)

@@ -13,11 +13,14 @@ client = TestClient(app)
 root = Path(__file__).resolve().parents[2]
 
 
-@pytest.mark.parametrize("error, reason", [
-    (psycopg.OperationalError("private"), "database_unavailable"),
-    (psycopg.errors.UndefinedTable("private"), "schema_unavailable"),
-    (KeyError("private"), "missing_configuration"),
-])
+@pytest.mark.parametrize(
+    "error, reason",
+    [
+        (psycopg.OperationalError("private"), "database_unavailable"),
+        (psycopg.errors.UndefinedTable("private"), "schema_unavailable"),
+        (KeyError("private"), "missing_configuration"),
+    ],
+)
 def test_failure_is_isolated(error, reason):
     with patch("backend.main.connect", side_effect=error) as mock:
         assert client.get("/health").json() == {"status": "alive"}
@@ -33,7 +36,9 @@ def test_ready_checks_schema():
         query = mock.return_value.__enter__.return_value.execute
         query.assert_called_once()
         sql = query.call_args.args[0]
-        assert all(token in sql for token in ("chat_turns", "index_text", "vector_dims"))
+        assert all(
+            token in sql for token in ("chat_turns", "index_text", "vector_dims")
+        )
 
 
 def test_sources():
@@ -55,4 +60,6 @@ def test_sources():
 def test_live_database():
     assert client.get("/ready").status_code == 200
     with connect() as db:
-        assert db.execute("SELECT '[1,2]'::vector <-> '[4,6]'::vector").fetchone() == (5,)
+        assert db.execute("SELECT '[1,2]'::vector <-> '[4,6]'::vector").fetchone() == (
+            5,
+        )

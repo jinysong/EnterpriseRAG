@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from markdown_it import MarkdownIt
 
 from . import providers, ranking
+from .access import OPERATOR
 
 
 @lru_cache(maxsize=1)
@@ -79,24 +80,31 @@ def parse(markdown, fallback):
     return title or fallback, chunks
 
 
-def current(db, source):
+def current(db, source, user):
+    record = db.execute(
+        "SELECT min_role FROM documents WHERE tenant=%s AND source_path=%s",
+        (user.tenant, source),
+    ).fetchone()
+    if record and record[0] > user.level:
+        raise HTTPException(403, "Document unavailable")
     return db.execute(
         """
         SELECT d.id, v.revision, v.content_hash, e.model
         FROM documents d JOIN document_versions v ON d.id=v.document_id
         JOIN chunks c ON c.version_id=v.id JOIN embeddings e ON e.chunk_id=c.id
-        WHERE d.tenant='local' AND d.source_path=%s
+        WHERE d.tenant=%s AND d.source_path=%s
         ORDER BY v.revision DESC LIMIT 1
     """,
-        (source,),
+        (user.tenant, source),
     ).fetchone()
 
 
-def ingest(connect, source, markdown, *, expected=None):
+def ingest(connect, source, markdown, *, user=OPERATOR, expected=None):
+    user.require("engineer")
     model = providers.model_name()
     digest = hashlib.sha256(markdown.encode()).hexdigest()
     with connect() as db:
-        before = current(db, source)
+        before = current(db, source, user)
         if expected is not None and (not before or before[:2] != expected):
             raise HTTPException(409, "Document changed. Refresh the library.")
         if expected is None and before and before[2:] == (digest, model):
@@ -117,7 +125,7 @@ def ingest(connect, source, markdown, *, expected=None):
     with connect() as db:
         # Serialize writers per article. Never hold a DB connection during inference.
         db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (source,))
-        latest = current(db, source)
+        latest = current(db, source, user)
         if latest != before:
             if latest and latest[2:] == (digest, model):
                 return {
@@ -130,10 +138,10 @@ def ingest(connect, source, markdown, *, expected=None):
             )
         doc_id = db.execute(
             """
-            INSERT INTO documents(tenant, source_path, title, index_text) VALUES ('local', %s, %s, %s)
+            INSERT INTO documents(tenant, source_path, title, index_text) VALUES (%s, %s, %s, %s)
             ON CONFLICT (tenant, source_path) DO UPDATE SET title=excluded.title, index_text=excluded.index_text RETURNING id
         """,
-            (source, title, markdown),
+            (user.tenant, source, title, markdown),
         ).fetchone()[0]
         revision = before[1] + 1 if before else 1
         db.execute(
@@ -170,9 +178,9 @@ def ingest(connect, source, markdown, *, expected=None):
     }
 
 
-def search(connect, question, model, mode="guided"):
+def search(connect, question, model, mode="guided", user=OPERATOR):
     vector = providers.embed([question], model)[0]
-    return ranking.rank(connect, question, model, vector, mode)
+    return ranking.rank(connect, question, model, vector, mode, user)
 
 
 def answer(question, hits, model):

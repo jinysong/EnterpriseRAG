@@ -1,6 +1,25 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 const base = "http://127.0.0.1:3000";
+test.beforeEach(async ({ page, request }) => {
+  const tenant = process.env.TEST_TENANT!,
+    password = process.env.TEST_PASSWORD!;
+  if (!tenant || !password)
+    throw Error("Run python -m backend.browser_tests from repository root");
+  expect(
+    (
+      await request.post(base + "/api/auth/login", {
+        data: { tenant, username: "tester", password },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  await page.goto(base);
+  await page.getByLabel("Workspace", { exact: true }).fill(tenant);
+  await page.getByLabel("Username", { exact: true }).fill("tester");
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Sign out")).toBeAttached();
+});
 test("upload, verify, flag, revisit and retire a synthetic runbook", async ({
   page,
   request,
@@ -62,8 +81,7 @@ test("upload, verify, flag, revisit and retire a synthetic runbook", async ({
     await expect(page.getByText(name + " removed from search.")).toBeVisible();
     expect(await inventory()).toBeUndefined();
     await page.goto(base + "/?thread=" + thread);
-    await page.locator("summary").filter({ hasText: name }).click();
-    await expect(page.getByText(/Archived excerpt/)).toBeVisible();
+    await expect(page.getByText(/Source access was revoked/)).toBeVisible();
     await expect(page.getByText("Open source")).toHaveCount(0);
   } finally {
     const doc = await inventory();

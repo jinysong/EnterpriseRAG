@@ -53,6 +53,7 @@ def test_guided_retrieval_promotes_diagnosis_and_keeps_cosine():
             "Guide > " + ("Diagnosis" if i == 7 else "Symptoms"),
             "example",
             0.95 - i / 100,
+            1,
         )
         for i in range(9)
     ]

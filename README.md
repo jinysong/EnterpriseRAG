@@ -6,7 +6,7 @@ A Docker container restarts after a release. The last exit code is 137. Should y
 
 EnterpriseRAG turns Markdown runbooks into searchable evidence. You can inspect the five nearest passages independently of the answer, open each cited passage, and verify that updating a guide removes stale advice.
 
-**Step 4 of 6 · Retrieval quality and ticket investigation** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector with 50 troubleshooting articles, 20 runbooks and 100 synthetic tickets. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
+**Step 5A · Workspace access and private conversations** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector with 50 troubleshooting articles, 20 runbooks and 100 synthetic tickets. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
 
 [Quick start](#quick-start) · [Workspace](#support-workspace) · [API](#api) · [How-it-works](#how-it-works) · [Tests](#tests-and-evaluation) · [Regression case study](#retrieval-regressions) · [Operations](#operations)
 
@@ -31,7 +31,7 @@ uv sync --locked
 (umask 077; test -e .env || echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env)
 ```
 
-For an existing checkout, skip cloning, keep the current database password and sync the updated lockfile. See [.env.example](.env.example) for options. The API binds to loopback. Use synthetic content in this single-tenant demo.
+For an existing checkout, skip cloning, keep the current database password and sync the updated lockfile. See [.env.example](.env.example) for options. The API binds to loopback. Use synthetic content in this local demo.
 
 ### 2. Start the database and API
 
@@ -40,15 +40,17 @@ If using Colima on macOS, start the Docker runtime with `colima start --profile 
 ```sh
 docker compose up -d --wait
 docker compose exec -T db psql -v ON_ERROR_STOP=1 -U rag -d rag < infrastructure/migrations/002_workspace.sql
+docker compose exec -T db psql -v ON_ERROR_STOP=1 -U rag -d rag < infrastructure/migrations/003_access.sql
 LIVE_DB=1 uv run --locked python -m pytest -q
+uv run --locked python -m backend.admin local admin  # first setup only
 uv run --locked uvicorn backend.main:app
 ```
 
-Empty volumes run both migrations automatically. The repeatable [workspace migration](infrastructure/migrations/002_workspace.sql) also upgrades an existing Step 2 volume without deleting the index. Restart the API after upgrading and leave it running.
+Empty volumes run all migrations automatically. The repeatable [workspace migration](infrastructure/migrations/002_workspace.sql) also upgrades an existing Step 2 volume without deleting the index. Restart the API after upgrading and leave it running.
 
 ### 3. Index the articles and runbooks
 
-In a second terminal at the project root, run the uploader.
+In a second terminal at the project root, run the uploader. Enter `local`, `admin` and the password you chose at the hidden prompt. Skip this import for an already indexed corpus.
 
 ```sh
 uv run --locked python -m backend.seed
@@ -67,6 +69,20 @@ npm start
 
 Open the [assistant](http://127.0.0.1:3000/) or [knowledge base](http://127.0.0.1:3000/library). Use `npm run dev` instead of build and start while editing. The browser uses relative /api paths. Next.js forwards these requests to FastAPI on 127.0.0.1:8000.
 
+## Step 5A · Workspace access
+
+The [access migration](infrastructure/migrations/003_access.sql) retains the existing `local` index. Run the administrator command once per workspace with a unique password of 12–256 characters. Sign in at `127.0.0.1:3000`. Use **Members** to register accounts, change roles or disable access. A second workspace needs its own initial administrator and import.
+
+| Role | Capabilities within the signed-in workspace |
+| --- | --- |
+| Viewer | Search permitted documents, open citations, investigate synthetic tickets and manage personal chats |
+| Engineer | Viewer capabilities plus upload, replace, reindex and delete permitted content |
+| Admin | Engineer capabilities plus member management and minimum role selection in the library |
+
+New documents default to viewer visibility. Set **Minimum role** in the library to restrict a document. Use only synthetic examples because the initial upload is immediately visible. Both ranking queries filter by workspace and minimum role before limiting candidates. Reopening a chat checks its owner's identity and current document access. Deletion or restriction hides the entire affected answer. Old chats without a verified owner stay inaccessible. All workspaces share the same synthetic ticket examples.
+
+Passwords use Argon2. Signed, HTTP-only, SameSite Strict session cookies expire in one hour. Sign-out or membership changes invalidate every session for that account. A restart clears sessions by default. Configure a shared random `RAG_JWT_SECRET` for multiple workers and `RAG_HTTPS=1` behind HTTPS. The `access_events` table records membership and permission changes with request IDs. Direct database tools are trusted local operator utilities.
+
 ## Support workspace
 
 1. **Upload a runbook.** Choose a Markdown file, UTF-8 text file or text-based PDF. Watch the indexing message and verify the filename, revision, passage count and model status. The API processes one upload synchronously. The first local embedding can take longer while weights download.
@@ -75,7 +91,7 @@ Open the [assistant](http://127.0.0.1:3000/) or [knowledge base](http://127.0.0.
 4. **Correct the evidence.** Upload edited content under the same name to replace it. An identical upload preserves the revision. Reindex explicitly regenerates embeddings from stored text and creates a new revision. Reload an old chat to see superseded citations labeled as archived.
 5. **Retire content.** Deleting a document removes its searchable records. Files on disk and historical conversation excerpts remain. Rerunning the seeder can restore bundled articles. Delete a conversation separately to remove its stored answers and feedback.
 
-**Local use only.** There is no authentication or per-user isolation yet. Anyone with access to this service can view or change data. Use synthetic material. PostgreSQL stores normalized index text, questions, answers, evidence snapshots and ratings. The original PDF binary is not retained. Hosted mode sends text to the provider.
+**Local use only.** Use synthetic material. PostgreSQL stores normalized index text, questions, answers, evidence snapshots and ratings. The original PDF binary is not retained. Hosted mode sends text to the provider.
 
 Uploads are limited to 5 MiB, 50,000 normalized characters, 128 passages and 100 PDF pages. Password-protected PDFs and files with no selectable text require preprocessing. Blank pages are skipped while keeping the original page numbers. Re-upload legacy files once if reindexing is disabled. The bundled seeder backfills their stored text without replacing unchanged passages.
 
@@ -107,13 +123,14 @@ Open the [evidence explorer](http://127.0.0.1:8000/demo) or [API documentation](
 | GET /health | None | API liveness |
 | GET /ready | None | Database connectivity and schema readiness |
 
-```sh
-curl -sS http://127.0.0.1:8000/documents -H 'Content-Type: application/json' \
-  -d '{"source":"worker.md","markdown":"# Worker\n## Diagnosis\nInspect the worker queue depth."}'
-curl -sS http://127.0.0.1:8000/search -H 'Content-Type: application/json' \
-  -d '{"question":"Why is my Docker container restarting continuously?"}'
-curl -sS http://127.0.0.1:8000/ask -H 'Content-Type: application/json' \
-  -d '{"question":"Who approves our production changes?"}'
+Sign in in the browser before using the explorer on the same hostname. For scripts, use the in-memory cookie client below from the repository root. It prompts for credentials. The upload requires engineer or admin access.
+
+```python
+from backend.client import session
+post = session()
+print(post("documents", {"source": "worker.md", "markdown": "# Worker\n## Diagnosis\nInspect the worker queue depth."}))
+print(post("search", {"question": "Why is my Docker container restarting continuously?"}))
+print(post("ask", {"question": "Who approves our production changes?"}))
 ```
 
 Use a simple filename with letters, digits, underscores or hyphens followed by .md. A matching filename updates the same document. Limits are 50,000 Markdown characters, 128 chunks and 1,500 question characters. Removing a local file does not delete an indexed document.
@@ -157,10 +174,10 @@ Local vectors are padded from 384 to 1,536 dimensions with zeros, preserving cos
 ```sh
 uv run --locked python -m pytest -q
 LIVE_DB=1 uv run --locked python -m pytest -q
-uv run --locked python evaluations/check.py
+uv run --locked python -m evaluations.check
 ```
 
-The first command skips three database cases. The second runs all 27 checks including failed-update rollback, duplicates, invalid citations and provider timeouts. [CI](.github/workflows/foundation.yml) uses a real pgvector database and mocked model calls. The last command requires a running API and indexed examples. In OpenAI mode it makes billable requests.
+The first command skips database cases. The second runs the full suite including failed-update rollback, duplicates, invalid citations and provider timeouts. [CI](.github/workflows/foundation.yml) uses a real pgvector database and mocked model calls. The last command requires a running API and indexed examples. In OpenAI mode it makes billable requests.
 
 | Local smoke check | Observed on the 70-document corpus |
 | --- | --- |
@@ -176,10 +193,11 @@ With both servers running in local mode, run these commands from the project roo
 ```sh
 cd frontend
 npx playwright install chromium --only-shell
-npm test
+cd ..
+uv run --locked python -m backend.browser_tests
 ```
 
-The [browser tests](frontend/tests/workspace.spec.ts) upload a synthetic runbook, inspect a citation, flag an answer, reload history, reindex and remove the document, and verify the archived excerpt. A second test checks mobile navigation and a rejected empty upload. A third exercises synthetic ticket lookup and draft editing. CI builds the frontend and runs the backend suite. The browser and live ranking checks run separately against the local application.
+The [browser tests](frontend/tests/workspace.spec.ts) upload a synthetic runbook, inspect a citation, flag an answer, reload history, reindex and remove the document, and verify that deletion hides the saved answer. A second test checks mobile navigation and a rejected empty upload. A third exercises synthetic ticket lookup and draft editing. CI builds the frontend and runs the backend suite. The browser and live ranking checks run separately against the local application.
 
 Two integration failures are covered by regression tests. A hash-prefixed TXT log originally produced HTTP 422 because Markdown parsing consumed every line as a heading. Plain text now keeps literal lines and PDF extraction preserves page boundaries. A second SQL call in the readiness handler broke the single-query check. The updated probe resolves both schemas in one statement. See [workspace troubleshooting](docs/workspace.md) for reproduction steps.
 
@@ -197,7 +215,7 @@ Expanding from 10 to 50 runbooks exposed two failures even though the API and da
 With the local provider, running API and bundled index from Quick start, run these commands from the repository root.
 
 ```sh
-uv run --locked python evaluations/check.py
+uv run --locked python -m evaluations.check
 uv run --locked python -m evaluations.replay
 ```
 
@@ -236,4 +254,4 @@ See the [readiness runbook](docs/readiness.md) for database diagnosis. For model
 | 5 · Access and operations | Enforce permissions and add redacted tracing | Test revoked access and tenant isolation |
 | 6 · Deployment | Automate releases, recovery and rollback | Reproduce an incident and restore service |
 
-Authentication, tenant isolation and production monitoring remain future work. Keep this version local.
+Production monitoring, account recovery and rate limiting remain future work. Keep this version local.
