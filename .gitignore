@@ -26,3 +26,4 @@ frontend/playwright-report/
 /studyguid7.md
 .coverage
 .ruff_cache/
+/backups/

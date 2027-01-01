@@ -12,10 +12,15 @@ jobs:
         with:
           python-version: "3.13"
       - run: uv sync --locked
+      - run: uv run --locked ruff check backend evaluations
+      - run: bash -n scripts/release.sh
       - run: |
           echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
-          docker compose up -d --wait
-          LIVE_DB=1 uv run --locked python -m pytest -q
+          scripts/release.sh migrate
+          LIVE_DB=1 uv run --locked coverage run --source=backend --omit='backend/tests/*' -m pytest -q
+          uv run --locked coverage report --fail-under=80
+      - name: Evaluate 102 questions against fresh pgvector with frozen BGE inputs
+        run: uv run --locked python -m evaluations.ci
       - name: Exercise outage and recovery
         run: |
           .venv/bin/uvicorn backend.main:app &
@@ -44,3 +49,22 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [smoke, workspace]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package the tested revision without local state
+        run: |
+          git archive --format=tar.gz --prefix=EnterpriseRAG/ -o EnterpriseRAG.tar.gz HEAD
+          sha256sum EnterpriseRAG.tar.gz > SHA256SUMS
+          echo "$GITHUB_SHA" > REVISION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnterpriseRAG-${{ github.sha }}
+          path: |
+            EnterpriseRAG.tar.gz
+            SHA256SUMS
+            REVISION
+          retention-days: 14

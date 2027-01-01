@@ -3,6 +3,7 @@
 import os
 import secrets
 import subprocess
+import sys
 from pathlib import Path
 from uuid import uuid4
 
@@ -25,7 +26,7 @@ if __name__ == "__main__":
     admin.bootstrap(tenant, "tester", password)
     try:
         subprocess.run(
-            ["npm", "test"],
+            ["node", "demo.mjs"] if sys.argv[1:] == ["--demo"] else ["npm", "test"],
             cwd=Path(__file__).resolve().parents[1] / "frontend",
             env={**os.environ, "TEST_TENANT": tenant, "TEST_PASSWORD": password},
             check=True,

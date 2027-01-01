@@ -6,9 +6,19 @@ A Docker container restarts after a release. The last exit code is 137. Should y
 
 EnterpriseRAG turns Markdown runbooks into searchable evidence. You can inspect the five nearest passages independently of the answer, open each cited passage, and verify that updating a guide removes stale advice.
 
-**Step 5E · Operations and incident investigation** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector with 50 troubleshooting articles, 20 runbooks and 100 synthetic tickets. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
+**Step 6 · Reproducible release and recovery** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector with 50 troubleshooting articles, 20 runbooks and 100 synthetic tickets. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
 
 [Quick start](#quick-start) · [Workspace](#support-workspace) · [API](#api) · [How-it-works](#how-it-works) · [Tests](#tests-and-evaluation) · [Regression case study](#retrieval-regressions) · [Operations](#operations)
+
+## Try the demo
+
+[Watch the 21-second walkthrough](docs/demo.webm) · [Read eight incident reports](docs/incidents.md) · [Deploy or roll back](docs/deployment.md) · [Review decisions and measurements](docs/decisions.md)
+
+1. Ask **Why is my Docker container restarting continuously?** Open a citation and compare the diagnosis with the symptoms.
+2. Ask **Which manager can approve a Kubernetes production deployment?** The assistant should ask for the current policy.
+3. Open **Operations** as an administrator or engineer. Compare the two requests and inspect the stage timings, decision, candidate scores and cited chunks. For an isolated failure, follow [the incident drills](docs/incidents.md).
+
+Successful main builds produce a checksummed source archive in [GitHub Actions](https://github.com/jinysong/EnterpriseRAG/actions/workflows/foundation.yml). The release targets a private single-host demonstration. The AWS procedure is documented and has not been deployed.
 
 ## Retrieval quality and ticket investigation
 
@@ -38,10 +48,7 @@ For an existing checkout, skip cloning, keep the current database password and s
 If using Colima on macOS, start the Docker runtime with `colima start --profile enterpriserag` first. With standalone Compose use `docker-compose` in place of `docker compose`.
 
 ```sh
-docker compose up -d --wait
-docker compose exec -T db psql -v ON_ERROR_STOP=1 -U rag -d rag < infrastructure/migrations/002_workspace.sql
-docker compose exec -T db psql -v ON_ERROR_STOP=1 -U rag -d rag < infrastructure/migrations/003_access.sql
-docker compose exec -T db psql -v ON_ERROR_STOP=1 -U rag -d rag < infrastructure/migrations/004_traces.sql
+scripts/release.sh migrate
 LIVE_DB=1 uv run --locked python -m pytest -q
 uv run --locked python -m backend.admin local admin  # first setup only
 uv run --locked uvicorn backend.main:app
@@ -184,16 +191,21 @@ Use a simple filename with letters, digits, underscores or hyphens followed by .
 
 ```mermaid
 flowchart LR
-    A[Markdown] --> B[Hash and parse headings]
+    U[Next.js workspace] --> A[FastAPI session and role checks]
+    A --> B[Screen, mask and parse uploads]
     B --> C[Embed chunks]
     C --> D[(PostgreSQL + pgvector)]
-    Q[Question] --> E[Embed query]
-    E --> F[Top five]
+    A --> E[Screen and embed query]
+    E --> F[Scoped vector and keyword search]
     D --> F
     F --> G{Enough evidence?}
     G -->|No| H[Ask for clarification]
     G -->|Yes| I[Extract or generate]
     I --> J[Verify source IDs and link passages]
+    H --> K[Request trace]
+    J --> K
+    K --> D
+    D --> L[Scoped operations dashboard]
 ```
 
 1. **Ingest.** [The indexer](backend/rag.py) checks the SHA-256 content hash and model. It preserves heading paths and splits each section into windows of up to 500 cl100k_base tokens with 75 tokens of overlap, adjusted at UTF-8 boundaries.
@@ -242,7 +254,9 @@ cd ..
 uv run --locked python -m backend.browser_tests
 ```
 
-The [browser tests](frontend/tests/workspace.spec.ts) upload a synthetic runbook, inspect a citation, flag an answer, reload history, reindex and remove the document, and verify that deletion hides the saved answer. A second test checks mobile navigation and a rejected empty upload. A third exercises synthetic ticket lookup and draft editing. A fourth verifies member registration and sign-out in a disposable workspace. CI builds the frontend and runs the backend suite. The browser and live ranking checks run separately against the local application.
+The [browser tests](frontend/tests/workspace.spec.ts) upload a synthetic runbook, inspect a citation, flag an answer, reload history, reindex and remove the document, and verify that deletion hides the saved answer. A second test checks mobile navigation and a rejected empty upload. A third exercises synthetic ticket lookup and draft editing. A fourth verifies member registration and sign-out. A fifth follows an approval question to its trace. To recreate the video in a disposable workspace, run `uv run --locked python -m backend.browser_tests --demo`. This overwrites the demo recording.
+
+CI runs Ruff, backend tests with an 80% coverage floor, a 102-question replay with frozen BGE vectors, an outage drill and the Next.js build. The [evaluation notes](docs/decisions.md) distinguish CI from live inference and browser tests.
 
 Two integration failures are covered by regression tests. A hash-prefixed TXT log originally produced HTTP 422 because Markdown parsing consumed every line as a heading. Plain text now keeps literal lines and PDF extraction preserves page boundaries. A second SQL call in the readiness handler broke the single-query check. The updated probe resolves both schemas in one statement. See [workspace troubleshooting](docs/workspace.md) for reproduction steps.
 
@@ -299,6 +313,6 @@ See the [readiness runbook](docs/readiness.md) for database diagnosis. For model
 | 5A · Access | Enforce workspace, account and document boundaries | Test revoked access and tenant isolation |
 | 5B · Guardrails | Check evidence authority and mask sensitive values | Replay unsupported questions and benign lookalikes |
 | 5C–5E · Operations | Add tracing, monitoring and incident response | Trace failures by request ID and verify recovery |
-| 6 · Deployment | Automate releases, recovery and rollback | Reproduce an incident and restore service |
+| 6 · Deployment | Package a tested revision and document rollback | Reproduce an incident and restore service |
 
-Distributed rate limits, account recovery and external alerting remain future work. Keep this version local.
+Distributed rate limits, account recovery and external alerting remain future work. Keep the demo private.
