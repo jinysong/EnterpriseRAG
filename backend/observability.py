@@ -107,3 +107,83 @@ def lookup(request_id: UUID, user: User):
             strict=True,
         )
     )
+
+
+def usage(kind, count):
+    import math
+    import os
+
+    data = current.get()
+    if data is None:
+        return
+    if type(count) is not int:
+        data["unpriced"] = True
+        return
+    tokens = data.setdefault("tokens", {})
+    tokens[kind] = tokens.get(kind, 0) + count
+    try:
+        rate = float(os.environ[f"RAG_{kind.upper()}_USD_PER_MILLION"])
+        if not math.isfinite(rate) or rate < 0:
+            raise ValueError
+    except (KeyError, ValueError):
+        data["unpriced"] = True
+    else:
+        data["estimated_usd"] = data.get("estimated_usd", 0) + rate * count / 1_000_000
+
+
+@router.get("/summary")
+def summary(user: User):
+    from .main import connect
+
+    user.require("engineer")
+    scope = """ FROM request_traces t JOIN accounts a ON a.id=t.actor
+        WHERE a.tenant=%s AND (t.actor=%s OR %s)
+        AND t.created_at>=now()-interval '24 hours'
+        AND t.route IN ('/chat','/ask','/search','/documents/upload','/documents','/documents/{doc_id}/reindex')
+        AND t.detail->>'method'='POST' """
+    params = (user.tenant, user.id, user.role == "admin")
+    with connect() as db:
+        counts = db.execute(
+            """SELECT count(*),count(*) FILTER(WHERE t.status>=400),
+        count(*) FILTER(WHERE detail->>'decision'='clarify'),
+        count(*) FILTER(WHERE t.status>=400 AND route LIKE '/documents%%'),
+        percentile_disc(0.95) WITHIN GROUP (ORDER BY elapsed_ms) FILTER(WHERE route IN ('/chat','/ask') AND status<400),
+        coalesce(sum(coalesce((detail#>>'{tokens,embedding}')::bigint,0)+
+        coalesce((detail#>>'{tokens,input}')::bigint,0)+coalesce((detail#>>'{tokens,output}')::bigint,0)),0),
+        CASE WHEN bool_or(detail ? 'unpriced') THEN NULL ELSE coalesce(sum((detail->>'estimated_usd')::float),0) END
+        """
+            + scope,
+            params,
+        ).fetchone()
+        recent = db.execute(
+            """SELECT request_id,created_at,route,status,elapsed_ms,
+        coalesce(detail->>'failure',detail->>'reason',detail->>'decision','ok') """
+            + scope
+            + " ORDER BY created_at DESC LIMIT 40",
+            params,
+        ).fetchall()
+    return {
+        **dict(
+            zip(
+                (
+                    "requests",
+                    "errors",
+                    "clarifications",
+                    "ingestion_errors",
+                    "p95_ms",
+                    "tokens",
+                    "estimated_usd",
+                ),
+                counts,
+                strict=True,
+            )
+        ),
+        "recent": [
+            dict(
+                zip(
+                    ("id", "time", "route", "status", "ms", "outcome"), row, strict=True
+                )
+            )
+            for row in recent
+        ],
+    }

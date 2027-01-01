@@ -159,7 +159,7 @@ async def identify(request: Request, call_next):
         and request.headers.get("sec-fetch-site") == "cross-site"
     ):
         return JSONResponse({"detail": "Cross-site request denied"}, status_code=403)
-    data = {}
+    data = {"method": request.method}
     token = obs.current.set(data)
     start = perf_counter()
     status = 500
@@ -374,7 +374,10 @@ async def invalid_request(request, exc):
 
 
 @app.post("/auth/login")
-def login(form: access.Login, response: Response):
+def login(form: access.Login, response: Response, request: Request):
+    from .limits import admit
+
+    admit(("login", request.client.host if request.client else "local"), 30)
     with connect() as db:
         return access.login(db, form, response)
 

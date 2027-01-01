@@ -151,6 +151,12 @@ def identify(request: Request):
     if not row:
         raise HTTPException(401, "Sign in again")
     request.state.actor = Actor(uid, *row)
+    if request.method == "POST" and request.url.path.startswith(
+        ("/ask", "/chat", "/search", "/documents")
+    ):
+        from .limits import admit
+
+        admit(("model", uid), 120)
     return request.state.actor
 
 

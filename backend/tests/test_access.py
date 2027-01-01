@@ -82,6 +82,11 @@ def test_access_boundaries(monkeypatch):
         url = turn["sources"][0]["url"]
         assert "amber" in viewer.get(url).text and other.get(url).status_code == 404
         trace = "/operations/traces/" + turn["request_id"]
+        metrics = first.get("/operations/summary").json()
+        assert metrics["clarifications"] == 1 and metrics["errors"] >= 1
+        assert metrics["p95_ms"] > 0 and metrics["estimated_usd"] == 0
+        assert other.get("/operations/summary").json()["clarifications"] == 0
+        assert viewer.get("/operations/summary").status_code == 403
         inspection = first.get(trace)
         assert inspection.json()["detail"]["candidates"][0]["score"] == 1
         assert "amber" not in inspection.text and "Orchid" not in inspection.text

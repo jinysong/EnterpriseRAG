@@ -6,7 +6,7 @@ A Docker container restarts after a release. The last exit code is 137. Should y
 
 EnterpriseRAG turns Markdown runbooks into searchable evidence. You can inspect the five nearest passages independently of the answer, open each cited passage, and verify that updating a guide removes stale advice.
 
-**Steps 5A and 5B · Workspace access and AI guardrails** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector with 50 troubleshooting articles, 20 runbooks and 100 synthetic tickets. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
+**Step 5D · Request tracing and operations** — Next.js, TypeScript, Tailwind CSS, FastAPI, PostgreSQL 17, pgvector with 50 troubleshooting articles, 20 runbooks and 100 synthetic tickets. Local mode uses real semantic embeddings and returns verbatim excerpts. Optional OpenAI mode generates answers with validated source IDs. The local demo needs no API key.
 
 [Quick start](#quick-start) · [Workspace](#support-workspace) · [API](#api) · [How-it-works](#how-it-works) · [Tests](#tests-and-evaluation) · [Regression case study](#retrieval-regressions) · [Operations](#operations)
 
@@ -112,6 +112,17 @@ The HTTP 504 export question still cites the deadline runbook instead of the lab
 Copy the request ID beneath a chat answer. While signed in, open `/api/operations/traces/REQUEST_ID` on the frontend host. Engineers can inspect their own requests. Administrators can investigate across their workspace. A viewer gets 403 and an out-of-scope ID returns 404.
 
 Compare the candidate chunk IDs, revisions and cosine scores with the selected citation IDs and the decision. Check the failed stage before changing a prompt. Stage times are milliseconds. The answer timer includes hosted generation. The total excludes the trace write and network transfer. [Trace collection](backend/observability.py) omits questions, filenames, snippets, headers and credential values. If the database is unavailable, look for the request ID in the API's structured warning log. Pre-authentication errors also stay out of workspace storage.
+
+## Step 5D · Operations dashboard
+
+Open [Operations](http://127.0.0.1:3000/operations) as an engineer or administrator. Refresh to see the last 24 hours of answer, search and indexing POSTs. Select one of the latest 40 events or paste a request ID. Compare the stage bars, HTTP result, source scores and citations. Readiness is checked separately because an outage may prevent a trace from being saved.
+
+- **Answer p95** uses the nearest ranked observation across successful chat and ask requests. An empty sample shows a dash. A clarification is a successful response and also counts toward unanswered questions.
+- **Errors** count HTTP 4xx and 5xx responses in scope. Ingestion errors are the subset for uploads, indexing and reindexing. Pre-authentication failures appear only in service logs.
+- **Cost** uses reported provider tokens and the three optional USD-per-million rates in [.env.example](.env.example) at request time. Missing usage or pricing for a metered call shows Unpriced. Estimates exclude infrastructure and unreported charges. Local embeddings have no API charge.
+- **Limits** apply per process over a rolling minute. Login allows 30 attempts per connecting host, shared behind the local proxy. Model operations allow 120 POSTs per account. Hosted calls use a 30-second network timeout and one retry for HTTP 429 with a numeric delay of at most two seconds or a half-second default. A persistent provider limit returns 503. A local quota returns 429 with Retry-After.
+
+The built-in dashboard uses PostgreSQL so existing workspace rules apply. Configure retention before long-running use. The 24-hour view does not delete data.
 
 ## Support workspace
 
@@ -286,4 +297,4 @@ See the [readiness runbook](docs/readiness.md) for database diagnosis. For model
 | 5C–5E · Operations | Add tracing, monitoring and incident response | Trace failures by request ID and verify recovery |
 | 6 · Deployment | Automate releases, recovery and rollback | Reproduce an incident and restore service |
 
-Production monitoring, account recovery and rate limiting remain future work. Keep this version local.
+Distributed rate limits, account recovery and external alerting remain future work. Keep this version local.

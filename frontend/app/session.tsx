@@ -106,7 +106,8 @@ export function Account() {
       <b>
         {user.tenant} / {user.username} · {user.role}
       </b>
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
+        {user.role !== "viewer" && <a href="/operations">Operations</a>}
         {user.role === "admin" && (
           <button
             onClick={() => {

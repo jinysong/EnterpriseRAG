@@ -2,11 +2,14 @@
 
 import json
 import os
+import time
 from functools import lru_cache
 
 from fastapi import HTTPException
-from openai import APIError, APITimeoutError, OpenAI
+from openai import APIError, APITimeoutError, OpenAI, RateLimitError
 from pydantic import BaseModel, ValidationError
+
+from . import observability as obs
 
 LOCAL = "BAAI/bge-small-en-v1.5"
 REMOTE = "text-embedding-3-small"
@@ -32,6 +35,22 @@ def client():
     return OpenAI(timeout=30, max_retries=0)
 
 
+def request_with_retry(fn, **params):
+    try:
+        return fn(**params)
+    except RateLimitError as exc:
+        obs.mark(provider_status=429)
+        try:
+            delay = float(exc.response.headers.get("retry-after", "0.5"))
+        except ValueError:
+            raise exc
+        if not 0 <= delay <= 2:
+            raise
+        obs.mark(retries=1)
+        time.sleep(delay)
+        return fn(**params)
+
+
 def embed(texts, model):
     if model == LOCAL:
         try:
@@ -42,8 +61,11 @@ def embed(texts, model):
             raise HTTPException(503, "Local embedding unavailable") from exc
     vectors = []
     for start in range(0, len(texts), 32):
-        response = client().embeddings.create(
-            model=model, input=texts[start : start + 32]
+        response = request_with_retry(
+            client().embeddings.create, model=model, input=texts[start : start + 32]
+        )
+        obs.usage(
+            "embedding", getattr(getattr(response, "usage", None), "total_tokens", None)
         )
         vectors.extend(
             row.embedding for row in sorted(response.data, key=lambda r: r.index)
@@ -61,7 +83,8 @@ def generate(question, hits):
         {"id": h["id"], "heading": h["heading"], "text": h["text"]} for h in hits
     ]
     try:
-        result = client().responses.parse(
+        result = request_with_retry(
+            client().responses.parse,
             store=False,
             model=os.getenv("OPENAI_CHAT_MODEL", "gpt-4.1-mini"),
             instructions=(
@@ -73,12 +96,17 @@ def generate(question, hits):
             input=json.dumps({"question": question, "evidence": evidence}),
             text_format=Answer,
         )
+        usage = getattr(result, "usage", None)
+        obs.usage("input", getattr(usage, "input_tokens", None))
+        obs.usage("output", getattr(usage, "output_tokens", None))
         return result.output_parsed
     except ValidationError as exc:
         raise HTTPException(502, "Invalid model response") from exc
 
 
 def provider_failure(error: APIError):
+    if isinstance(error, RateLimitError):
+        return HTTPException(503, "Provider rate limit reached. Retry later.")
     if isinstance(error, APITimeoutError):
         return HTTPException(504, "Model request timed out")
     return HTTPException(502, "Model provider request failed")

@@ -143,3 +143,17 @@ test("administrator registers a viewer and signs out", async ({ page }) => {
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
 });
+test("trace an unsupported approval request without disclosing the question", async ({
+  page,
+}) => {
+  const res = await page.request.post(base + "/api/ask", {
+    data: { question: "Who approves the violet Orchid release?" },
+  });
+  expect(res.ok()).toBeTruthy();
+  await page.getByRole("link", { name: "Operations" }).click();
+  await expect(page.getByText("API and database ready")).toBeVisible();
+  await page.getByLabel("Request ID").fill(res.headers()["x-request-id"]);
+  await page.getByRole("button", { name: "Inspect", exact: true }).click();
+  await expect(page.getByText(/HTTP 200.*missing_authority/)).toBeVisible();
+  await expect(page.getByText(/violet Orchid release/)).toHaveCount(0);
+});
